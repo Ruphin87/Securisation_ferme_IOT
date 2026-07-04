@@ -1,0 +1,123 @@
+
+
+=== ESP32-CAM SÉCURITÉ - START ===
+Sécurité chargée: ACTIVÉE
+Retour au réseau par défaut...
+
+Tentative WiFi (DEFAUT): i98.............. CONNECTÉ !
+IP: 192.168.43.50
+Caméra initialisée
+E (2478) sdmmc_common: sdmmc_init_ocr: send_op_cond (1) returned 0x107
+E (2478) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+✗ Échec montage SD
+⚠ Mode sans SD (Images via WebSocket seulement)
+Stabilisation 5s...
+✓ Système prêt
+
+[WS] Tentative de connexion...
+
+[WS] ✗ Déconnecté du serveur
+
+
+[WS] ✗ Déconnecté du serveur
+
+[WS] ✓ Connecté à wss://animaux-securiser.onrender.com:443/
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+[WS] → {"type":"ping"}
+[WS] ← {"type":"pong"}
+[WS] ← pong
+MOUVEMENT DÉTECTÉ !
+Photo envoyée: 7146 bytes
+
+[WS] ✗ Déconnecté du serveur
+[WS] → {"type":"alert","device":"esp32-cam","message":"Mouvement détecté !"}
+Prochain trigger PIR possible dans 10 secondes
+
+
+[WS] Tentative de connexion...
+✓ Caméra OK
+
+[WS] Tentative de connexion...
+✓ Caméra OK
+
+[WS] ✓ Connecté à wss://animaux-securiser.onrender.com:443/
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+MOUVEMENT DÉTECTÉ !
+Photo envoyée: 7112 bytes
+[WS] → {"type":"alert","device":"esp32-cam","message":"Mouvement détecté !"}
+Prochain trigger PIR possible dans 10 secondes
+
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+[WS] → {"type":"ping"}
+[WS] ← {"type":"pong"}
+[WS] ← pong
+[WS] → {"type":"ping"}
+[WS] ← {"type":"pong"}
+[WS] ← pong
+[WS] → {"type":"ping"}
+MOUVEMENT DÉTECTÉ !
+Photo envoyée: 7600 bytes
+[WS] → {"type":"alert","device":"esp32-cam","message":"Mouvement détecté !"}
+Prochain trigger PIR possible dans 10 secondes
+[WS] ← {"type":"pong"}
+[WS] ← pong
+✓ Caméra OK
+[WS] → {"type":"ping"}
+[WS] ← {"type":"pong"}
+[WS] ← pong
+MOUVEMENT DÉTECTÉ !
+Photo envoyée: 9220 bytes
+
+[WS] ✗ Déconnecté du serveur
+[WS] → {"type":"alert","device":"esp32-cam","message":"Mouvement détecté !"}
+Prochain trigger PIR possible dans 10 secondes
+
+
+[WS] Tentative de connexion...
+
+[WS] ✓ Connecté à wss://animaux-securiser.onrender.com:443/
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+MOUVEMENT DÉTECTÉ !
+Photo envoyée: 10262 bytes
+[WS] ✗ Déconnecté du serveur
+[WS] → {"type":"alert","device":"esp32-cam","message":"Mouvement détecté !"}
+Prochain trigger PIR possible dans 10 secondes
+
+
+[WS] Tentative de connexion...
+
+[WS] ✓ Connecté à wss://animaux-securiser.onrender.com:443/
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+[WS] ← {"type":"registered","message":"OK"}
+ ENREGISTRÉ - SYSTÈME ACTIF 
+✓ Caméra OK
+MOUVEMENT DÉTECTÉ !
+Photo envoyée: 10129 bytes
+
+[WS] ✗ Déconnecté du serveur
+[WS] → {"type":"alert","device":"esp32-cam","message":"Mouvement détecté !"}
+Prochain trigger PIR possible dans 10 secondes
+
+
+[WS] Tentative de connexion...
+[WS] ✓ Connecté à wss://animaux-securiser.onrender.com:443/
+[WS] → {"type":"register","device":"esp32-cam"}
+[WS] → {"type":"register","device":"esp32-cam"}
+

@@ -1,0 +1,62 @@
+<mxfile>
+  <diagram name="Architecture Logicielle IoT" id="arch-logicielle">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ESP32-CAM Logiciel -->
+        <mxCell value="&lt;b&gt;ESP32-CAM&lt;/b&gt;&lt;br&gt;• Arduino IDE&lt;br&gt;• C/C++&lt;br&gt;• esp_camera.h&lt;br&gt;• WebSocket" style="shape=mxgraph.flowchart.document;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="100" width="140" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ESP32 Standard Logiciel -->
+        <mxCell value="&lt;b&gt;ESP32 Standard&lt;/b&gt;&lt;br&gt;• Arduino IDE&lt;br&gt;• C/C++&lt;br&gt;• GPIO / SPI" style="shape=mxgraph.flowchart.document;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="100" width="140" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Serveur Node.js -->
+        <mxCell value="&lt;b&gt;Serveur Node.js&lt;/b&gt;&lt;br&gt;• WebSocket (ws)&lt;br&gt;• Express&lt;br&gt;• fs&lt;br&gt;• Broadcast images" style="shape=mxgraph.aws3.server;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="100" width="140" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Application Android -->
+        <mxCell value="&lt;b&gt;Application Android&lt;/b&gt;&lt;br&gt;• Android Studio&lt;br&gt;• Java&lt;br&gt;• OkHttp (WS)&lt;br&gt;• SQLite&lt;br&gt;• Glide" style="shape=mxgraph.android.phone;whiteSpace=wrap;html=1;fillColor=#d0e8ff;strokeColor=#5a9fd6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="100" width="100" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- Connexions -->
+        <mxCell value="WebSocket" style="endArrow=block;endFill=1;html=1;strokeColor=#666666;labelBackgroundColor=#ffffff;" edge="1" source="ESP32-CAM" target="Serveur Node.js" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="WebSocket" style="endArrow=block;endFill=1;html=1;strokeColor=#666666;labelBackgroundColor=#ffffff;" edge="1" source="ESP32 Standard" target="Serveur Node.js" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="WebSocket" style="endArrow=block;endFill=1;html=1;strokeColor=#666666;labelBackgroundColor=#ffffff;" edge="1" source="Serveur Node.js" target="Application Android" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Cloud -->
+        <mxCell value="&lt;b&gt;Internet / Wi-Fi&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="30" width="120" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Flux de données -->
+        <mxCell value="Image + Alerte" style="endArrow=open;endFill=0;html=1;dashed=1;strokeColor=#ff0000;labelBackgroundColor=#ffffff;" edge="1" source="ESP32-CAM" target="Application Android" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="150"/>
+              <mxPoint x="700" y="150"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Titre -->
+        <mxCell value="&lt;h2&gt;Architecture Logicielle du Système IoT&lt;/h2&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="300" width="400" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,87 @@
+<mxfile>
+  <diagram name="Figure 10 - Schéma Électronique" id="fig10-schema-electronique">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- TITRE -->
+        <mxCell value="&lt;h2&gt;Figure 10 : Schéma de principe de la partie électronique&lt;/h2&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="700" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ESP32-CAM -->
+        <mxCell id="esp32cam" value="&lt;b&gt;ESP32-CAM&lt;/b&gt;&lt;br&gt;Caméra OV2640&lt;br&gt;microSD" style="shape=mxgraph.basic.rect;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="100" width="160" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ESP32 Standard -->
+        <mxCell id="esp32std" value="&lt;b&gt;ESP32 Standard&lt;/b&gt;&lt;br&gt;GPIO multiples" style="shape=mxgraph.basic.rect;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="100" width="160" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Capteurs -->
+        <mxCell id="pir" value="PIR&lt;br&gt;HC-SR501" style="shape=mxgraph.electrical.sensors.sensor;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="50" y="250" width="90" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="rfid" value="RFID&lt;br&gt;RC522" style="shape=mxgraph.electrical.miscellaneous.card_reader;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="250" width="90" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="fil" value="Fil&lt;br&gt;périmétrique" style="shape=mxgraph.electrical.resistors.resistor_1;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="450" y="250" width="90" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Actionneurs -->
+        <mxCell id="relais" value="Relais 5V&lt;br&gt;+ Lampe" style="shape=mxgraph.electrical.relays.relay;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="600" y="250" width="90" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="buzzer" value="Buzzer&lt;br&gt;+ LEDs" style="shape=mxgraph.electrical.loudspeakers.buzzer;whiteSpace=wrap;html=1;fillColor=#ead1dc;strokeColor=#a64d79;" vertex="1" parent="1">
+          <mxGeometry x="750" y="250" width="90" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="servo" value="Servo-moteur" style="shape=mxgraph.electrical.motors.motor;whiteSpace=wrap;html=1;fillColor=#d4e1f5;strokeColor=#5a9fd6;" vertex="1" parent="1">
+          <mxGeometry x="900" y="250" width="90" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- microSD -->
+        <mxCell id="sd" value="microSD&lt;br&gt;4 Go" style="shape=mxgraph.basic.sd_card;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="150" y="220" width="70" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Connexions -->
+        <mxCell value="GPIO 13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" edge="1" source="esp32cam" target="pir" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="SPI" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" edge="1" source="esp32std" target="rfid" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="GPIO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" edge="1" source="esp32std" target="fil" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="GPIO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" edge="1" source="esp32std" target="relais" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="GPIO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" edge="1" source="esp32std" target="buzzer" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="GPIO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" edge="1" source="esp32std" target="servo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell value="Slot SD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;labelBackgroundColor=#ffffff;" edge="1" source="esp32cam" target="sd" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Alimentation -->
+        <mxCell value="5V" style="shape=mxgraph.electrical.miscellaneous.power;whiteSpace=wrap;html=1;fillColor=#ffcccc;strokeColor=#ff6666;" vertex="1" parent="1">
+          <mxGeometry x="280" y="80" width="60" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="5V" target="esp32cam" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="5V" target="esp32std" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

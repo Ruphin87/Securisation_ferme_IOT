@@ -1,0 +1,40 @@
+j'ai de projet conception et système IOT intelligent pour la sécurisation de ferme d'animaux dans le milieu urbaine à madagascar; je choisis ce theme parce que je vois l'insecurité dans la vie de société surtout dans l'elevage d'animaux, vollaille,...alors je met ce projet pour resoudre ce probleme; ce projet est un système pour securiser le ferme d'animaux, c'est un système IOT pour permet de superviser le ferme surtout le responsable parce que si on met de garde ou camera IP ce ferme alors ça c'est qui entraine la depense totale de personne qui a ce ferme mais ce projet est fiable et realisable en plus faible coùt par rapport au autre
+
+voici les composants electronique que j'utilise : esp32cam, esp32 standard, buzzer, fil detection, detecteur de mouvement(PIR), lampe avec relais, bouton ON/OFF, module RFID avec servo moteur, led_OK pour autoriser le carte RFID et led_erreur pour le refuser, il y a aussi de carte SD pour utiliser dans le esp32cam
+
+On a de côté application android pour controler cet sécurisation: contient de fenetre: pour stocker l'image, galerry, historique, image editor
+
+voici les fonctionnements de composants electronique : 
+ESP32 standard: contient de buzzer, fil detection, bouton ON/OFF, RFID avec servo, led; c'est comme ça leur fonctionnement: si on a de personne qui scanne le carte RFID alors si cet carte est autoriser donc le porte de ferme doit ouvrer et apres ferme automatiquement en suivant de led allume, mais s'il n'est pas autorisé alors la porte de ferme n'ouvre jamais en suivant de led erreur allume et un petit son de buzzer; et pour le buzzer si le fil detection detecte d'intrusion alors on declanche le buzzer automatiquement et si on a aussi de message vers le serveur pour allume le lampe alors on allume le buzzer mais non pas lampe et c'est pour ça detection en envoyant de message alerte au serveur pour reçoive l'application android; et pour le bouton ON/OFF je veux que ce bouton va couper ou declanché le courant source de tous les composants c'est à dire bouton manuel pour eteindre et allumer le circuit.
+
+le serveur aussi envoie de commande venant de l'application android comme: resau et mot de passe, je veux que se le esp32 reçoit ce commande alors il redemarre automatiquement et connecte à ce nouveau reseau  et s'il reçoit le commande de l'activation et desactivation de securisation alors c'est comme ça leur fonctionnement : se le commande est activé alors le fil peut detecté d'intrusion mais s'il est desactivé alors le fil ne detecte jamais de l'intrusion et le esp32 envoie la reponse s'il reçu ce commande et on envoie aussi de message au serveur s'il connecté au reseau
+
+ESP32CAM: contient de camera, carte SD, lampe avec relais
+c'est comme ça aussi pour le module esp32cam, si la securisation est active par le commande vers le serveur alors le PIR peut detecté et on peut capturer de photo , au moment de ce capture on allume le lampe et aussi envoie d'alerte imediatement au serveur; mais si la connexion au serveur est echoue alors on stocke l'image au carte SD; si le esp32cam aussi reçoit de commande vers l'application telque reseau et mot de passe alors le espcam est redemarrer et faire la connexion à ce nouveau reseau si la connexion est echoué alors on reste le reseau par defaut, le esp cam aussi aenvoie de message au serveur s'il est connecté
+
+
+voici la fonctionnement de serveur :  En utilisant le websocket pour ce serveur : 
+j'utilise le esp32CAM et ESP32 standard et application android pour le côté client de ce serveur; le espcam captuer de photo de type binary start et envoie cet image avec message alerte vers le serveur et le serveur reçoit alors il transfert cet image et alerte vers l'application android, pendant le serveur reçoit le photo ou alert alors il envoie de message aussi au esp32 et l'esp32 standard apres allume le lampe automatiquement; je veux que si l'application android n'est pas connecté alors je veux que le serveur tenter toujours envoie le photo vers l'application android; le serveur aussi transmet de message venant de esp32 c'est qu'il connecté alors il transfert ce message vers l'application pour connaitre que les esp32 sont connecté; le esp32 standard aussi envoie des alerte si on a de l'intrusion vers le fil detection et alors cet alerte transferer par le serveur au application android
+Pour le commande: on a deux commande vers l'application android; pour le mot de passe; si le serveur reçoit de commande de reseau venant de l'application alors ce serveur envoie cet commande au esp32cam et esp32 standard et pour le commande de securisation alors: on transfert aussi ce commande dans le deux esp
+
+
+Et c'est comme ça mon projet, je sais que ça resolu la probleme de vol dans le ferme d'animaux surtout dans la societé, voici le prix de composants : 
+
+ESP32CAM = 55000ar
+ESP32 : 54000ar
+capteur PIR: HC-SR501   8000ar
+module RFID: RC522   35000ar
+servo moteur: 12000ar
+buzzer: 3000ar
+led    : 800ar
+bouton  : 1500ar
+carte SD  : 15000ar
+lampe    : 3000ar
+relais   : 6000ar
+jumper : 8000ar
+totale: 18330ar
+
+
+
+
+

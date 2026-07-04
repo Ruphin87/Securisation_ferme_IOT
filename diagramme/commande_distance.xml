@@ -1,0 +1,259 @@
+<mxfile host="app.diagrams.net" modified="2025-10-27T00:00:00.000Z" agent="Grok" version="21.0.0">
+  <diagram name="Diagramme de séquence – Commandes à distance (Farm Intelligent)" id="seq_cmd">
+    <mxGraphModel dx="1800" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- === ACTEURS / COMPOSANTS === -->
+        <mxCell id="owner" value="Propriétaire" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor=#e74c3c;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="50" y="40" width="30" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="app" value="App Android&#xa;(CommandActivity)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#27ae60;strokeColor=#27ae60;opacity=20;" vertex="1" parent="1">
+          <mxGeometry x="180" y="40" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="server" value="Serveur&#xa;WebSocket" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3498db;strokeColor=#3498db;opacity=20;" vertex="1" parent="1">
+          <mxGeometry x="340" y="40" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="espCam" value="ESP32-CAM&#xa;(Sécurité)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9b59b6;strokeColor=#9b59b6;opacity=20;" vertex="1" parent="1">
+          <mxGeometry x="500" y="40" width="110" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="espStd" value="ESP32-Standard&#xa;(Réseau)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f39c12;strokeColor=#f39c12;opacity=20;" vertex="1" parent="1">
+          <mxGeometry x="650" y="40" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- === LIGNES DE VIE === -->
+        <mxCell id="lifeline-owner" style="endArrow=none;dashed=1;html=1;strokeColor=#e74c3c;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="65" y="100" as="sourcePoint"/>
+            <mxPoint x="65" y="650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lifeline-app" style="endArrow=none;dashed=1;html=1;strokeColor=#27ae60;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="100" as="sourcePoint"/>
+            <mxPoint x="240" y="650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lifeline-server" style="endArrow=none;dashed=1;html=1;strokeColor=#3498db;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="100" as="sourcePoint"/>
+            <mxPoint x="400" y="650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lifeline-espCam" style="endArrow=none;dashed=1;html=1;strokeColor=#9b59b6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="555" y="100" as="sourcePoint"/>
+            <mxPoint x="555" y="650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lifeline-espStd" style="endArrow=none;dashed=1;html=1;strokeColor=#f39c12;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="100" as="sourcePoint"/>
+            <mxPoint x="710" y="650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- === SCÉNARIO 1 : SÉCURITÉ === -->
+        <mxCell id="frame1" value="SCÉNARIO 1 : Activer la sécurité" style="shape=umlFrame;whiteSpace=wrap;html=1;fillColor=#d1ecf1;strokeColor=#0c5460;align=left;verticalAlign=top;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="20" y="150" width="760" height="240" as="geometry"/>
+        </mxCell>
+
+        <!-- 1. Clic -->
+        <mxCell id="m1" value="1: Clic &quot;Envoyer Sécurité&quot;" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="65" y="200" as="sourcePoint"/>
+            <mxPoint x="240" y="200" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Activation App -->
+        <mxCell id="act-app1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#27ae60;strokeColor=#27ae60;opacity=30;" vertex="1" parent="1">
+          <mxGeometry x="235" y="200" width="10" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 2. Build JSON -->
+        <mxCell id="loop1" value="2: build JSON" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="220" as="sourcePoint"/>
+            <mxPoint x="270" y="220" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="270" y="220"/>
+              <mxPoint x="270" y="240"/>
+              <mxPoint x="240" y="240"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 3. Envoi WebSocket -->
+        <mxCell id="m3" value="3: {&quot;type&quot;:&quot;SECURITY_COMMAND&quot;,&#xa;&quot;enable&quot;:true,&quot;start&quot;:20,&quot;end&quot;:6}" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="260" as="sourcePoint"/>
+            <mxPoint x="400" y="260" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Activation Serveur -->
+        <mxCell id="act-srv1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#3498db;strokeColor=#3498db;opacity=30;" vertex="1" parent="1">
+          <mxGeometry x="395" y="260" width="10" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- 4. Relayer ESP-CAM -->
+        <mxCell id="m4" value="4: Relayer" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="290" as="sourcePoint"/>
+            <mxPoint x="555" y="290" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Activation ESP-CAM -->
+        <mxCell id="act-cam1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9b59b6;strokeColor=#9b59b6;opacity=30;" vertex="1" parent="1">
+          <mxGeometry x="550" y="290" width="10" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 5. Activer capteur -->
+        <mxCell id="loop2" value="5: Activer capteur" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="555" y="305" as="sourcePoint"/>
+            <mxPoint x="585" y="305" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="585" y="305"/>
+              <mxPoint x="585" y="325"/>
+              <mxPoint x="555" y="325"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 6. Réponse -->
+        <mxCell id="m6" value="6: {&quot;status&quot;:&quot;success&quot;}" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="555" y="345" as="sourcePoint"/>
+            <mxPoint x="400" y="345" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 7. Retour App -->
+        <mxCell id="m7" value="7: response" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="365" as="sourcePoint"/>
+            <mxPoint x="240" y="365" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 8. Toast + Log -->
+        <mxCell id="loop3" value="8: Toast + insertLog()" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="380" as="sourcePoint"/>
+            <mxPoint x="270" y="380" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="270" y="380"/>
+              <mxPoint x="270" y="400"/>
+              <mxPoint x="240" y="400"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- === SCÉNARIO 2 : RÉSEAU === -->
+        <mxCell id="frame2" value="SCÉNARIO 2 : Changer le WiFi" style="shape=umlFrame;whiteSpace=wrap;html=1;fillColor=#fff3cd;strokeColor=#856404;align=left;verticalAlign=top;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="20" y="430" width="760" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- 9. Saisie WiFi -->
+        <mxCell id="m9" value="9: Saisir SSID / Mot de passe" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="65" y="470" as="sourcePoint"/>
+            <mxPoint x="240" y="470" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Activation App -->
+        <mxCell id="act-app2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#27ae60;strokeColor=#27ae60;opacity=30;" vertex="1" parent="1">
+          <mxGeometry x="235" y="470" width="10" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 10. Build JSON -->
+        <mxCell id="loop4" value="10: build JSON" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="490" as="sourcePoint"/>
+            <mxPoint x="270" y="490" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="270" y="490"/>
+              <mxPoint x="270" y="510"/>
+              <mxPoint x="240" y="510"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 11. Envoi WebSocket -->
+        <mxCell id="m11" value="11: {&quot;type&quot;:&quot;NETWORK_COMMAND&quot;,&#xa;&quot;ssid&quot;:&quot;Maison&quot;,&quot;password&quot;:&quot;12345678&quot;}" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="530" as="sourcePoint"/>
+            <mxPoint x="400" y="530" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Activation Serveur -->
+        <mxCell id="act-srv2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#3498db;strokeColor=#3498db;opacity=30;" vertex="1" parent="1">
+          <mxGeometry x="395" y="530" width="10" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 12. Broadcast -->
+        <mxCell id="m12a" value="12: Broadcast" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="560" as="sourcePoint"/>
+            <mxPoint x="555" y="560" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m12b" value="12: Broadcast" style="endArrow=classic;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="560" as="sourcePoint"/>
+            <mxPoint x="710" y="560" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 13. Réponse -->
+        <mxCell id="m13a" value="13: {&quot;status&quot;:&quot;rebooting&quot;}" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="555" y="580" as="sourcePoint"/>
+            <mxPoint x="400" y="580" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m13b" value="13: {&quot;status&quot;:&quot;rebooting&quot;}" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="580" as="sourcePoint"/>
+            <mxPoint x="400" y="580" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 14. Sauvegarde URL -->
+        <mxCell id="loop5" value="14: saveServerUrl()" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="600" as="sourcePoint"/>
+            <mxPoint x="270" y="600" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="270" y="600"/>
+              <mxPoint x="270" y="620"/>
+              <mxPoint x="240" y="620"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- === LÉGENDE === -->
+        <mxCell id="legend" value="Légende : → synchrone | - - → réponse | boucle action interne" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="660" width="760" height="25" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

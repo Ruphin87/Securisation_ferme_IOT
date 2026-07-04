@@ -1,0 +1,38 @@
+📘 Tableau : Dictionnaire de Données du Système IoT de Sécurisation de Ferme d’Animaux
+Nom de la donnée	Symbole / Variable	Type	Origine / Source	Destination / Utilisation	Description / Rôle dans le système
+Signal de mouvement	digitalRead(PIR_PIN)	Booléen	Capteur PIR	ESP32-CAM	Passe à 1 lorsque le capteur détecte un mouvement ; déclenche la capture d’image.
+Signal fil métallique	digitalRead(FIL_PIN)	Booléen	Fil de sécurité (périmètre)	ESP32 Standard	Indique un contact ou une coupure sur le fil ; provoque une alerte.
+UID de carte RFID	mfrc522.uid.uidByte[]	Tableau d’octets	Module RFID RC522	ESP32 Standard	Identifie la carte présentée ; sert à autoriser ou refuser l’accès.
+Autorisation d’accès	isAuthorized(uid)	Booléen	Traitement ESP32 Standard	Servo moteur / Serveur	Si true, ouverture du portail ; sinon, alerte d’accès refusé.
+État du bouton ON/OFF	digitalRead(BUTTON_PIN)	Booléen	Bouton physique	ESP32 Standard	Active ou désactive la sécurité manuellement.
+État de la lampe / buzzer	digitalWrite(RELAY_PIN, state)	Booléen	ESP32 Standard	Lampe / buzzer	Allume les signaux d’alerte pendant un temps défini (≈80 s).
+Image capturée	camera_fb_t * fb	Binaire (JPEG)	Caméra ESP32-CAM (OV2640)	Serveur Node.js → Android	Image prise lors d’une détection PIR ; envoyée au serveur puis à l’application.
+Photo locale (sauvegarde)	SD_MMC.open(filename)	Fichier	ESP32-CAM	Carte microSD	Copie de sauvegarde de la photo si le Wi-Fi est déconnecté.
+SSID du réseau Wi-Fi	"ssid"	Chaîne	Application Android	ESP32 / Serveur Node.js	Nom du réseau configuré pour la connexion Wi-Fi.
+Mot de passe Wi-Fi	"pass"	Chaîne	Application Android	ESP32 / Serveur Node.js	Clé de connexion Wi-Fi transmise aux microcontrôleurs.
+Adresse IP locale	WiFi.localIP()	Chaîne	ESP32	Console série / diagnostic	Adresse obtenue automatiquement après connexion au réseau.
+Statut de connexion	"connected"	Booléen	Serveur Node.js	Application Android	Indique si chaque ESP (caméra, standard) est en ligne ou non.
+Type d’appareil	"device"	Chaîne	ESP32 / Android	Serveur Node.js	Identifie le module connecté : “esp32-cam”, “esp32-standard” ou “android”.
+Message d’alerte	"message"	Chaîne	ESP32-CAM / Standard	Serveur → Android	Contient le texte de l’alerte : “Mouvement détecté”, “Intrusion détectée”, etc.
+Type de message	"type"	Chaîne	Tous modules	Serveur / Android	Spécifie la nature du message : “alert”, “register”, “command_response”, etc.
+Commande de capture manuelle	"type":"capture_request"	JSON	Application Android	ESP32-CAM	Demande de capture photo depuis l’application.
+Commande d’activation sécurité	"type":"security_config"	JSON	Application Android	Serveur → ESP32	Active ou désactive la surveillance sur les deux modules ESP32.
+Commande d’allumage lampe	"type":"turn_on_light"	JSON	Serveur Node.js	ESP32 Standard	Allume la lampe et le buzzer lors d’une alerte.
+État de la sécurité	alarmEnabled	Booléen	Application / Serveur	ESP32 / Android	Définit si la surveillance est activée (true) ou non (false).
+Données de ping / pong	"type":"ping" / "type":"pong"	JSON	ESP / Serveur	Serveur / ESP	Maintient la connexion WebSocket active.
+Réponse de commande	"type":"command_response"	JSON	ESP32 / Serveur	Android	Confirme le succès ou l’échec d’une commande.
+Historique d’événements	SQLite: Logs	Table	Application Android	Base locale	Contient la liste des alertes, photos et commandes exécutées.
+Photo enregistrée localement	/sdcard/CAPTURE_xxx.jpg	Fichier	ESP32-CAM	Mémoire SD	Archive d’image en cas de perte de réseau.
+URL du serveur distant	"wss://animaux-securiser.onrender.com"	Chaîne	Application Android	Serveur Node.js	Adresse du serveur WebSocket sécurisé hébergeant le système.
+SSID / mot de passe sauvegardé	Preferences.get("ssid") / get("pass")	Chaîne	ESP32	Mémoire interne (EEPROM)	Permet la reconnexion automatique après redémarrage.
+État de sécurité sauvegardé	Preferences.getBool("alarmEnabled")	Booléen	ESP32	Mémoire interne	Conserve l’état ON/OFF de la sécurité après un redémarrage.
+Horodatage d’alerte	timestamp	Entier (millisecondes)	Serveur Node.js / Android	Historique	Moment exact de l’événement enregistré.
+Nom du fichier photo	filename	Chaîne	ESP32-CAM	SD / Serveur	Sert à identifier chaque photo capturée.
+État du réseau	"wifi_status"	Chaîne	ESP32 / Serveur	Android	Indique si la connexion est stable, déconnectée ou en attente.
+🧭 Synthèse du dictionnaire de données
+Catégorie de données	Exemples	Rôle principal
+Données capteurs / actionneurs	PIR, Fil métallique, RFID, Lampe, Buzzer	Détection et réaction locale
+Données de communication réseau	SSID, Pass, Type, Device, Commandes JSON	Échange d’informations entre les modules
+Données d’alerte et sécurité	Alertes, Photos, Commandes, États	Gestion des événements de sécurité
+Données de persistance	Historique SQLite, SD Card, Preferences	Sauvegarde et reprise après panne
+Données d’identification	UID RFID, Adresse IP, URL Serveur	Identification et authentification des modules

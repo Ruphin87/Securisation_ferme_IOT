@@ -1,0 +1,406 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Architecture-Materielle-IoT" name="Architecture Matérielle">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Fond sombre -->
+        <mxCell id="background" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1400" height="850" as="geometry" />
+        </mxCell>
+        
+        <!-- Titre principal -->
+        <mxCell id="title" value="ARCHITECTURE MATÉRIELLE IoT" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#00E5FF;" vertex="1" parent="1">
+          <mxGeometry x="450" y="30" width="500" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- ========== ZONE GAUCHE : MODULES ESP32 ========== -->
+        
+        <!-- ESP32 Standard 1 -->
+        <mxCell id="esp32-1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#00E5FF;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="80" y="150" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-1-chip" value="ESP32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#00E5FF;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="95" y="165" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-1-label" value="ESP32 Standard&#xa;(Module 1)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="235" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-1-pins" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFC107;strokeColor=#FF6F00;" vertex="1" parent="1">
+          <mxGeometry x="90" y="215" width="100" height="8" as="geometry" />
+        </mxCell>
+        
+        <!-- ESP32-CAM -->
+        <mxCell id="esp32-cam" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2E7D32;strokeColor=#00E5FF;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="80" y="320" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-cam-lens" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1976D2;strokeColor=#00E5FF;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="115" y="340" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-cam-inner" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="127.5" y="352.5" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-cam-label" value="ESP32-CAM&#xa;(Caméra)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="405" width="120" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- ESP32 Standard 2 -->
+        <mxCell id="esp32-2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#00E5FF;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="80" y="490" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-2-chip" value="ESP32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#00E5FF;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="95" y="505" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-2-label" value="ESP32 Standard&#xa;(Module 2)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="575" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="esp32-2-pins" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFC107;strokeColor=#FF6F00;" vertex="1" parent="1">
+          <mxGeometry x="90" y="555" width="100" height="8" as="geometry" />
+        </mxCell>
+        
+        <!-- Capteurs connectés aux ESP32 (petites icônes) -->
+        <mxCell id="sensor-pir-icon" value="PIR" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FF9800;strokeColor=#00E5FF;fontSize=9;fontColor=#000000;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="175" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="sensor-rfid-icon" value="RFID" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#9C27B0;strokeColor=#00E5FF;fontSize=8;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="515" width="30" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- ========== ZONE CENTRALE : TRANSFORMATION/PROTOCOLE ========== -->
+        
+        <!-- Boîte de transformation -->
+        <mxCell id="transform-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#00E5FF;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="330" y="300" width="200" height="150" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="transform-title" value="Transformation&#xa;Protocole IoT" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#00E5FF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="310" width="200" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Icône WiFi dans la boîte -->
+        <mxCell id="wifi-transform" value="📶" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=40;" vertex="1" parent="1">
+          <mxGeometry x="395" y="350" width="70" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="protocol-label" value="WiFi → MQTT/HTTP" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="400" width="200" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="protocol-detail" value="WebSocket ⚡" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="425" width="200" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- ========== ZONE CLOUD ========== -->
+        
+        <!-- Nuage cloud -->
+        <mxCell id="cloud" value="" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#00E5FF;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="650" y="280" width="220" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cloud-title" value="Backend Cloud" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="670" y="320" width="180" height="30" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cloud-tech" value="Node.js + Express" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#4CAF50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="670" y="350" width="180" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cloud-db" value="SQLite Database 💾" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFD54F;" vertex="1" parent="1">
+          <mxGeometry x="670" y="375" width="180" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- ========== ZONE DROITE : APPLICATIONS ========== -->
+        
+        <!-- WebSocket Protocol Box -->
+        <mxCell id="websocket-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#00E5FF;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="980" y="300" width="160" height="150" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="websocket-title" value="WebSocket&#xa;Protocol" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#00E5FF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="310" width="160" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="websocket-icon" value="⚡" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=50;fontColor=#FFD54F;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="350" width="80" height="50" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="websocket-detail" value="Temps Réel" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="415" width="160" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Applications clientes -->
+        <mxCell id="app-group" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;strokeWidth=2;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="150" width="160" height="500" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-title" value="Applications" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontColor=#00E5FF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="160" width="160" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Smartphone -->
+        <mxCell id="smartphone-app" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2E7D32;strokeColor=#00E5FF;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="220" width="100" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="phone-screen-app" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="235" width="80" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="phone-button-app" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#00E5FF;" vertex="1" parent="1">
+          <mxGeometry x="1272" y="352" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="phone-label-app" value="📱 Mobile" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="375" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Laptop -->
+        <mxCell id="laptop-app" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#455A64;strokeColor=#00E5FF;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="430" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="laptop-screen-app" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;" vertex="1" parent="1">
+          <mxGeometry x="1228" y="438" width="104" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="laptop-base-app" value="" style="trapezoid;whiteSpace=wrap;html=1;fillColor=#607D8B;strokeColor=#00E5FF;rotation=-180;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="510" width="140" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="laptop-label-app" value="💻 Web App" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="527" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Tablette -->
+        <mxCell id="tablet-app" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6A1B9A;strokeColor=#00E5FF;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="570" width="110" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tablet-screen-app" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;" vertex="1" parent="1">
+          <mxGeometry x="1233" y="578" width="94" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="tablet-label-app" value="📱 Tablet" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="645" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- ========== CONNEXIONS ========== -->
+        
+        <!-- ESP32s vers Transformation -->
+        <mxCell id="conn-esp1-transform" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#00E5FF;exitX=1;exitY=0.5;entryX=0;entryY=0.25;" edge="1" parent="1" source="esp32-1" target="transform-box">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-esp1-label" value="GPIO/WiFi" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#00E5FF;fontStyle=1;labelBackgroundColor=#1A1A1A;" vertex="1" connectable="0" parent="conn-esp1-transform">
+          <mxGeometry x="-0.2" y="1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="conn-cam-transform" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#4CAF50;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="esp32-cam" target="transform-box">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-cam-label" value="Images" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#4CAF50;fontStyle=1;labelBackgroundColor=#1A1A1A;" vertex="1" connectable="0" parent="conn-cam-transform">
+          <mxGeometry x="-0.2" y="1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="conn-esp2-transform" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#00E5FF;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="esp32-2" target="transform-box">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Capteurs vers ESP32 -->
+        <mxCell id="conn-pir-esp1" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#FF9800;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="sensor-pir-icon" target="esp32-1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="conn-rfid-esp2" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#9C27B0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="sensor-rfid-icon" target="esp32-2">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Transformation vers Cloud -->
+        <mxCell id="conn-transform-cloud" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=4;strokeColor=#FFD54F;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="transform-box" target="cloud">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-transform-cloud-label" value="MQTT / HTTP" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#FFD54F;fontStyle=1;labelBackgroundColor=#1A1A1A;" vertex="1" connectable="0" parent="conn-transform-cloud">
+          <mxGeometry x="-0.1" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Cloud vers WebSocket -->
+        <mxCell id="conn-cloud-websocket" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=4;strokeColor=#4CAF50;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cloud" target="websocket-box">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-cloud-websocket-label" value="WebSocket" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#4CAF50;fontStyle=1;labelBackgroundColor=#1A1A1A;" vertex="1" connectable="0" parent="conn-cloud-websocket">
+          <mxGeometry x="-0.1" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- WebSocket vers Applications -->
+        <mxCell id="conn-websocket-phone" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#2E7D32;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="websocket-box" target="smartphone-app">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="conn-websocket-laptop" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#455A64;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="websocket-box" target="laptop-app">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="conn-websocket-tablet" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#6A1B9A;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="websocket-box" target="tablet-app">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="650" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- ========== LÉGENDE ========== -->
+        
+        <mxCell id="legend-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#00E5FF;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="680" width="600" height="120" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-title" value="LÉGENDE DES CONNEXIONS" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#00E5FF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="690" width="600" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-line1" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#00E5FF;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="100" y="735" as="sourcePoint" />
+            <mxPoint x="160" y="735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text1" value="Connexion WiFi / GPIO" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="170" y="725" width="150" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-line2" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#4CAF50;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="100" y="760" as="sourcePoint" />
+            <mxPoint x="160" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text2" value="Flux données (Images/Events)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="170" y="750" width="180" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-line3" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#FFD54F;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="360" y="735" as="sourcePoint" />
+            <mxPoint x="420" y="735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text3" value="Protocole MQTT/HTTP" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="430" y="725" width="150" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-line4" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#FF9800;dashed=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="360" y="760" as="sourcePoint" />
+            <mxPoint x="420" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text4" value="Connexion capteurs" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="430" y="750" width="140" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Annotations supplémentaires -->
+        <mxCell id="note-esp32" value="📡 Modules ESP32&#xa;- Capteurs PIR, RFID, Ultrasons&#xa;- Communication WiFi 2.4GHz&#xa;- GPIO: 34 pins programmables" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;strokeWidth=2;fontSize=10;fontColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="750" y="680" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="note-cloud" value="☁️ Backend Cloud&#xa;- Node.js + Express&#xa;- WebSocket Server (Socket.io)&#xa;- SQLite Database&#xa;- Stockage images /uploads/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;strokeWidth=2;fontSize=10;fontColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="680" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="note-app" value="📱 Applications Clientes&#xa;- Android App (Java/Kotlin)&#xa;- Web App (React/Vue)&#xa;- Notifications Push&#xa;- Consultation temps réel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A1A1A;strokeColor=#00E5FF;strokeWidth=2;fontSize=10;fontColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="680" width="200" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Labels des zones principales -->
+        <mxCell id="zone-label-iot" value="ZONE IoT&#xa;(Matériel embarqué)" style="text;html=1;strokeColor=#00E5FF;fillColor=#1A1A1A;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=12;fontColor=#00E5FF;fontStyle=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="160" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="zone-label-protocol" value="ZONE PROTOCOLE&#xa;(Transformation)" style="text;html=1;strokeColor=#FFD54F;fillColor=#1A1A1A;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=12;fontColor=#FFD54F;fontStyle=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="350" y="100" width="160" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="zone-label-backend" value="ZONE BACKEND&#xa;(Serveur Cloud)" style="text;html=1;strokeColor=#4CAF50;fillColor=#1A1A1A;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=12;fontColor=#4CAF50;fontStyle=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="680" y="100" width="160" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="zone-label-client" value="ZONE CLIENT&#xa;(Applications finales)" style="text;html=1;strokeColor=#9C27B0;fillColor=#1A1A1A;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=12;fontColor=#E1BEE7;fontStyle=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="100" width="160" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flèche de flux global -->
+        <mxCell id="global-flow-arrow" value="" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#00E5FF;fillColor=#00E5FF;width=20;endSize=8;" edge="1" parent="1">
+          <mxGeometry width="100" height="100" relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="1320" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="global-flow-label" value="FLUX DE DONNÉES : Capteurs → ESP32 → Cloud → Applications" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#00E5FF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="615" width="500" height="25" as="geometry" />
+        </mxCell>
+        
+        <!-- Indicateurs de sécurité -->
+        <mxCell id="security-icon-1" value="🔒" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;" vertex="1" parent="1">
+          <mxGeometry x="580" y="360" width="40" height="30" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-label-1" value="HTTPS" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#4CAF50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="575" y="390" width="50" height="15" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-icon-2" value="🔐" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;" vertex="1" parent="1">
+          <mxGeometry x="920" y="360" width="40" height="30" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-label-2" value="WSS" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#4CAF50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="915" y="390" width="50" height="15" as="geometry" />
+        </mxCell>
+        
+        <!-- Performances système -->
+        <mxCell id="perf-box" value="⚡ PERFORMANCES SYSTÈME" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#FFD54F;strokeWidth=2;fontSize=12;fontColor=#FFD54F;fontStyle=1;verticalAlign=top;align=center;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="810" width="280" height="30" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="perf-detail" value="• Latence: &lt; 3s end-to-end&#xa;• Bande passante: 50 KB/s (alerte)&#xa;• Portée WiFi: 50-100m" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#FFFFFF;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="400" y="810" width="280" height="30" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="tech-stack" value="🛠️ STACK TECHNIQUE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#263238;strokeColor=#4CAF50;strokeWidth=2;fontSize=12;fontColor=#4CAF50;fontStyle=1;verticalAlign=top;align=center;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="720" y="810" width="280" height="30" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="tech-detail" value="• ESP32: Arduino IDE&#xa;• Backend: Node.js + Express&#xa;• Frontend: Android Java/Kotlin" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#FFFFFF;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="810" width="280" height="30" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

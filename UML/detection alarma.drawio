@@ -1,0 +1,189 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.2.8 Chrome/140.0.7339.240 Electron/38.4.0 Safari/537.36" version="28.2.8">
+  <diagram name="Diagramme de séquence - Détection Intrusion (App Android)" id="C7_SgKmsgo-3U8juIoGN">
+    <mxGraphModel dx="1026" dy="622" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-1" value="Capteur PIR" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="50" y="80" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-2" value="ESP32-CAM" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="180" y="80" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-3" value="Caméra" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="320" y="80" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-4" value="Serveur WebSocket" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="460" y="80" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-5" value="App Android&#xa;(WebSocketService)" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="620" y="75" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-6" value="DatabaseHelper&#xa;(SQLite)" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="780" y="75" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-7" value="" style="endArrow=none;dashed=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="120" as="sourcePoint" />
+            <mxPoint x="90" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-8" value="" style="endArrow=none;dashed=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230" y="120" as="sourcePoint" />
+            <mxPoint x="230" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-9" value="" style="endArrow=none;dashed=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="120" as="sourcePoint" />
+            <mxPoint x="370" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-10" value="" style="endArrow=none;dashed=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="120" as="sourcePoint" />
+            <mxPoint x="520" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-11" value="" style="endArrow=none;dashed=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="120" as="sourcePoint" />
+            <mxPoint x="680" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-12" value="" style="endArrow=none;dashed=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840" y="120" as="sourcePoint" />
+            <mxPoint x="840" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-13" value="1: Mouvement détecté (HIGH)" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="130" as="sourcePoint" />
+            <mxPoint x="230" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-14" value="2: digitalWrite(FLASH, HIGH)" style="endArrow=block;endFill=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="160" as="sourcePoint" />
+            <mxPoint x="235" y="160" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="265" y="160" />
+              <mxPoint x="265" y="180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-15" value="3: esp_camera_fb_get()" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="200" as="sourcePoint" />
+            <mxPoint x="370" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-16" value="4: frame_buffer" style="endArrow=classic;html=1;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="220" as="sourcePoint" />
+            <mxPoint x="235" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-17" value="5: digitalWrite(FLASH, LOW)" style="endArrow=block;endFill=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="240" as="sourcePoint" />
+            <mxPoint x="235" y="240" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="265" y="240" />
+              <mxPoint x="265" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-18" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="180" y="280" width="740" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-19" value="[WebSocket connecté]" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="190" y="300" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-20" value="6a: sendBinary(imageData)" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="360" as="sourcePoint" />
+            <mxPoint x="520" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-21" value="7a: {&quot;type&quot;:&quot;ALERT_RECEIVED&quot;,&#xa;&quot;message&quot;:&quot;Intrusion détectée!&quot;}" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="390" as="sourcePoint" />
+            <mxPoint x="680" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-22" value="8a: insertImage(imageId, binary)" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="420" as="sourcePoint" />
+            <mxPoint x="840" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-23" value="9a: success" style="endArrow=classic;html=1;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840" y="440" as="sourcePoint" />
+            <mxPoint x="680" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-24" value="10a: insertLog(ALERT_RECEIVED)" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="460" as="sourcePoint" />
+            <mxPoint x="840" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-25" value="11a: startActivity(AlertDialogActivity)" style="endArrow=block;endFill=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="685" y="490" as="sourcePoint" />
+            <mxPoint x="685" y="490" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="715" y="490" />
+              <mxPoint x="715" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-26" value="12a: playAlertSound()" style="endArrow=block;endFill=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="685" y="520" as="sourcePoint" />
+            <mxPoint x="685" y="520" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="715" y="520" />
+              <mxPoint x="715" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-27" value="" style="endArrow=none;html=1;strokeWidth=1;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="580" as="sourcePoint" />
+            <mxPoint x="920" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-28" value="[Hors ligne]" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="190" y="590" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-29" value="6b: insertImage(imageId, binary)" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="640" as="sourcePoint" />
+            <mxPoint x="840" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-30" value="7b: insertLog(IMAGE_RECEIVED)" style="endArrow=classic;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="670" as="sourcePoint" />
+            <mxPoint x="840" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ANk-f6cVeS1dcaSvsNtr-31" value="8b: esp_camera_fb_return(fb)" style="endArrow=block;endFill=1;html=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="700" as="sourcePoint" />
+            <mxPoint x="235" y="700" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="265" y="700" />
+              <mxPoint x="265" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

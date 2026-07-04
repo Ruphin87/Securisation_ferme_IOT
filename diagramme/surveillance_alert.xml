@@ -1,0 +1,298 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="activity-diagram" name="Diagramme Activité">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <!-- Début -->
+        <mxCell id="start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="384" y="40" width="40" height="40" as="geometry"/>
+        </mxCell>
+        
+        <!-- Initialisation système -->
+        <mxCell id="act1" value="Initialiser ESP32&#xa;et capteurs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="324" y="120" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="flow1" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="start" target="act1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="404" y="90" as="sourcePoint"/>
+            <mxPoint x="404" y="120" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Connexion Wi-Fi -->
+        <mxCell id="act2" value="Connexion Wi-Fi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="324" y="220" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="flow2" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act1" target="act2">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="404" y="190" as="sourcePoint"/>
+            <mxPoint x="404" y="220" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Décision: Wi-Fi connecté? -->
+        <mxCell id="dec1" value="Wi-Fi&#xa;connecté?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="334" y="320" width="140" height="80" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="flow3" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act2" target="dec1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="404" y="290" as="sourcePoint"/>
+            <mxPoint x="404" y="320" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Reconnexion -->
+        <mxCell id="act2b" value="Attendre et&#xa;réessayer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="564" y="330" width="120" height="60" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="flow3b" value="Non" style="endArrow=classic;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dec1" target="act2b">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="474" y="360" as="sourcePoint"/>
+            <mxPoint x="564" y="360" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="flow3c" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=0;entryX=1;entryY=0.5;" edge="1" parent="1" source="act2b" target="act2">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="624" y="310" as="sourcePoint"/>
+            <mxPoint x="484" y="250" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="624" y="250"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Enregistrement WebSocket -->
+        <mxCell id="act3" value="S'enregistrer au&#xa;serveur (WebSocket)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="324" y="440" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="flow4" value="Oui" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dec1" target="act3">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="404" y="410" as="sourcePoint"/>
+            <mxPoint x="404" y="440" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Attente détection -->
+        <mxCell id="act4" value="Attendre détection&#xa;(Mode veille active)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="324" y="540" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="flow5" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act3" target="act4">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+<mxPoint x="404" y="510" as="sourcePoint"/>
+<mxPoint x="404" y="540" as="targetPoint"/>
+</mxGeometry>
+</mxCell>
+<!-- Décision: Mouvement détecté? -->
+    <mxCell id="dec2" value="Mouvement&#xa;détecté?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+      <mxGeometry x="334" y="640" width="140" height="80" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow6" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act4" target="dec2">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="404" y="610" as="sourcePoint"/>
+        <mxPoint x="404" y="640" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Boucle attente -->
+    <mxCell id="flow6b" value="Non" style="endArrow=classic;html=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dec2" target="act4">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="304" y="680" as="sourcePoint"/>
+        <mxPoint x="304" y="570" as="targetPoint"/>
+        <Array as="points">
+          <mxPoint x="280" y="680"/>
+          <mxPoint x="280" y="570"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Fork: Actions parallèles -->
+    <mxCell id="fork1" value="" style="line;strokeWidth=4;fillColor=#000000;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="1">
+      <mxGeometry x="304" y="760" width="200" height="8" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow7" value="Oui" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dec2" target="fork1">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="404" y="730" as="sourcePoint"/>
+        <mxPoint x="404" y="760" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Branche 1: Capture image -->
+    <mxCell id="act5a" value="Allumer flash LED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="80" y="820" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow8a" value="" style="endArrow=classic;html=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fork1" target="act5a">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="354" y="778" as="sourcePoint"/>
+        <mxPoint x="150" y="820" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="act6a" value="Capturer image" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="80" y="900" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow9a" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act5a" target="act6a">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="150" y="880" as="sourcePoint"/>
+        <mxPoint x="150" y="900" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="act7a" value="Sauvegarder&#xa;sur SD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="80" y="980" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow10a" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act6a" target="act7a">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="150" y="960" as="sourcePoint"/>
+        <mxPoint x="150" y="980" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Branche 2: Envoi serveur -->
+    <mxCell id="act5b" value="Envoyer image&#xa;au serveur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="274" y="820" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow8b" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fork1" target="act5b">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="404" y="778" as="sourcePoint"/>
+        <mxPoint x="344" y="820" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="act6b" value="Envoyer alerte JSON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="274" y="900" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow9b" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act5b" target="act6b">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="344" y="880" as="sourcePoint"/>
+        <mxPoint x="344" y="900" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="act7b" value="Serveur relaye&#xa;vers Android" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="274" y="980" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow10b" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act6b" target="act7b">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="344" y="960" as="sourcePoint"/>
+        <mxPoint x="344" y="980" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Branche 3: Alerte locale -->
+    <mxCell id="act5c" value="Activer buzzer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+      <mxGeometry x="464" y="820" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow8c" value="" style="endArrow=classic;html=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fork1" target="act5c">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="454" y="778" as="sourcePoint"/>
+        <mxPoint x="534" y="820" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="act6c" value="Allumer LED erreur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+      <mxGeometry x="464" y="900" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow9c" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act5c" target="act6c">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="534" y="880" as="sourcePoint"/>
+        <mxPoint x="534" y="900" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="act7c" value="Allumer lampe&#xa;via relais" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+      <mxGeometry x="464" y="980" width="140" height="50" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow10c" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act6c" target="act7c">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="534" y="960" as="sourcePoint"/>
+        <mxPoint x="534" y="980" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Join: Fin actions parallèles -->
+    <mxCell id="join1" value="" style="line;strokeWidth=4;fillColor=#000000;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="1">
+      <mxGeometry x="304" y="1070" width="200" height="8" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow11a" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;" edge="1" parent="1" source="act7a" target="join1">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="150" y="1040" as="sourcePoint"/>
+        <mxPoint x="354" y="1070" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="flow11b" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="act7b" target="join1">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="344" y="1040" as="sourcePoint"/>
+        <mxPoint x="404" y="1070" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <mxCell id="flow11c" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="act7c" target="join1">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="534" y="1040" as="sourcePoint"/>
+        <mxPoint x="454" y="1070" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Attendre cooldown -->
+    <mxCell id="act8" value="Attendre cooldown&#xa;(10 secondes)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="324" y="1120" width="160" height="60" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="flow12" value="" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="join1" target="act8">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="404" y="1088" as="sourcePoint"/>
+        <mxPoint x="404" y="1120" as="targetPoint"/>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Retour à l'attente -->
+    <mxCell id="flow13" value="" style="endArrow=classic;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act8" target="act4">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <mxPoint x="494" y="1150" as="sourcePoint"/>
+        <mxPoint x="644" y="570" as="targetPoint"/>
+        <Array as="points">
+          <mxPoint x="720" y="1150"/>
+          <mxPoint x="720" y="570"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    
+    <!-- Note sur les swimlanes -->
+    <mxCell id="swimlane1" value="ESP32-CAM" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;opacity=20;" vertex="1" parent="1">
+      <mxGeometry x="40" y="800" width="220" height="260" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="swimlane2" value="Serveur Node.js" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;opacity=20;" vertex="1" parent="1">
+      <mxGeometry x="260" y="800" width="180" height="260" as="geometry"/>
+    </mxCell>
+    
+    <mxCell id="swimlane3" value="ESP32 Standard" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;opacity=20;" vertex="1" parent="1">
+      <mxGeometry x="440" y="800" width="200" height="260" as="geometry"/>
+    </mxCell>
+    
+  </root>
+</mxGraphModel>
+</diagram>
+</mxfile>

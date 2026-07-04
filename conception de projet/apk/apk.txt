@@ -1,0 +1,4893 @@
+package adapters;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+import com.example.farm_intelligent.R;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+import models.ImageModel;
+import utils.DatabaseHelper;
+
+public class ImageAdapter extends RecyclerView.Adapter<ImageAdapter.ImageViewHolder> {
+
+    private static final String TAG = "ImageAdapter";
+    private final Context context;
+    private final List<ImageModel> imageList;
+    private OnImageClickListener onImageClickListener;
+    private DatabaseHelper dbHelper;
+
+    public interface OnImageClickListener {
+        void onImageClick(ImageModel image);
+        void onImageLongClick(ImageModel image);
+    }
+
+    public ImageAdapter(Context context) {
+        this.context = context;
+        this.imageList = new ArrayList<>();
+        this.dbHelper = new DatabaseHelper(context);
+    }
+
+    public ImageAdapter(Context context, List<ImageModel> imageList) {
+        this.context = context;
+        this.imageList = imageList != null ? imageList : new ArrayList<>();
+        this.dbHelper = new DatabaseHelper(context);
+    }
+
+    public void setOnImageClickListener(OnImageClickListener listener) {
+        this.onImageClickListener = listener;
+    }
+
+    public void addImage(ImageModel image) {
+        if (image == null) return;
+        imageList.add(0, image);
+        notifyItemInserted(0);
+    }
+
+    public void addImages(List<ImageModel> images) {
+        if (images == null || images.isEmpty()) return;
+        int start = imageList.size();
+        imageList.addAll(images);
+        notifyItemRangeInserted(start, images.size());
+    }
+
+    @NonNull
+    @Override
+    public ImageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_image, parent, false);
+        return new ImageViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ImageViewHolder holder, int position) {
+        ImageModel image = imageList.get(position);
+        try {
+            // Récupérer l'image depuis la base de données
+            long imageId = Long.parseLong(image.getLocalPath());
+            byte[] imageData = dbHelper.getImageBinary(imageId);
+
+            if (imageData != null && imageData.length > 0) {
+                Bitmap bitmap = BitmapFactory.decodeByteArray(imageData, 0, imageData.length);
+
+                if (bitmap != null) {
+                    Glide.with(context)
+                            .load(bitmap)
+                            .centerCrop()
+                            .placeholder(android.R.drawable.progress_indeterminate_horizontal)
+                            .error(android.R.drawable.stat_notify_error)
+                            .into(holder.imageView);
+                } else {
+                    Log.e(TAG, "Erreur décodage bitmap à la position : " + position);
+                    holder.imageView.setImageResource(android.R.drawable.stat_notify_error);
+                }
+            } else {
+                Log.e(TAG, "Image data vide ou null à la position : " + position);
+                holder.imageView.setImageResource(android.R.drawable.stat_notify_error);
+            }
+
+            holder.dateTextView.setText(formatTimestamp(image != null ? image.getTimestamp() : 0));
+
+            holder.itemView.setOnClickListener(v -> {
+                if (onImageClickListener != null && image != null) {
+                    onImageClickListener.onImageClick(image);
+                }
+            });
+
+            holder.itemView.setOnLongClickListener(v -> {
+                if (onImageClickListener != null && image != null) {
+                    onImageClickListener.onImageLongClick(image);
+                    return true;
+                }
+                return false;
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur onBindViewHolder à la position " + position, e);
+            holder.imageView.setImageResource(android.R.drawable.stat_notify_error);
+        }
+    }
+
+    private String formatTimestamp(long ts) {
+        if (ts <= 0) return "";
+        return new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(ts));
+    }
+
+    @Override
+    public int getItemCount() {
+        return imageList != null ? imageList.size() : 0;
+    }
+
+    static class ImageViewHolder extends RecyclerView.ViewHolder {
+        ImageView imageView;
+        TextView dateTextView;
+
+        public ImageViewHolder(@NonNull View itemView) {
+            super(itemView);
+            imageView = itemView.findViewById(R.id.image_view);
+            dateTextView = itemView.findViewById(R.id.date_text_view);
+        }
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+
+package adapters;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.farm_intelligent.R;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+import models.LogModel;
+import utils.DatabaseHelper;
+
+public class LogAdapter extends RecyclerView.Adapter<LogAdapter.LogViewHolder> {
+
+    private final Context context;
+    private final List<LogModel> logList;
+    private DatabaseHelper dbHelper;
+
+    public LogAdapter(Context context, List<LogModel> logList) {
+        this.context = context;
+        this.logList = logList;
+        this.dbHelper = new DatabaseHelper(context);
+    }
+
+    @NonNull
+    @Override
+    public LogViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_log, parent, false);
+        return new LogViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull LogViewHolder holder, int position) {
+        LogModel log = logList.get(position);
+
+        switch (log.getActionType()) {
+            case "COMMAND_SENT":
+            case "NETWORK_COMMAND":
+            case "SECURITY_COMMAND":
+                holder.icon.setImageResource(R.drawable.ic_command);
+                holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.log_command_background));
+                break;
+            case "ALERT_RECEIVED":
+                holder.icon.setImageResource(R.drawable.ic_alert);
+                holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.log_alert_background));
+                break;
+            case "IMAGE_RECEIVED":
+                holder.icon.setImageResource(R.drawable.ic_gallery);
+                holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.log_alert_background));
+                break;
+            case "MODE_CHANGED":
+                holder.icon.setImageResource(R.drawable.ic_mode);
+                holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.log_mode_background));
+                break;
+            default:
+                holder.icon.setImageResource(R.drawable.ic_default);
+                holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.log_default_background));
+        }
+
+        holder.description.setText(log.getDescription());
+        holder.timestamp.setText(formatTimestamp(log.getTimestamp()));
+
+        holder.deleteButton.setOnClickListener(v -> {
+            dbHelper.deleteLog(log.getId());
+            logList.remove(position);
+            notifyItemRemoved(position);
+            notifyItemRangeChanged(position, logList.size());
+        });
+    }
+
+    private String formatTimestamp(long timestamp) {
+        if (timestamp <= 0) return "";
+        return new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault()).format(new Date(timestamp));
+    }
+
+    @Override
+    public int getItemCount() {
+        return logList.size();
+    }
+
+    static class LogViewHolder extends RecyclerView.ViewHolder {
+        ImageView icon;
+        TextView description, timestamp;
+        ImageButton deleteButton;
+        CardView cardView;
+
+        public LogViewHolder(@NonNull View itemView) {
+            super(itemView);
+            icon = itemView.findViewById(R.id.log_icon);
+            description = itemView.findViewById(R.id.log_description);
+            timestamp = itemView.findViewById(R.id.log_timestamp);
+            deleteButton = itemView.findViewById(R.id.log_delete_button);
+            cardView = itemView.findViewById(R.id.log_card);
+        }
+    }
+}
+/////////////////////////////////////////////////////////////////////////
+
+package com.example.farm_intelligent;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class AlertDialogActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_alert_dialog);
+
+        // Afficher par-dessus l'écran de verrouillage
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(
+                    WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            );
+        }
+
+        TextView tvAlertMessage = findViewById(R.id.tv_alert_message);
+        Button btnStopAlert = findViewById(R.id.btn_stop_alert);
+        Button btnContinue = findViewById(R.id.btn_continue);
+
+        String message = getIntent().getStringExtra("alert_message");
+        tvAlertMessage.setText(message != null ? message : "Intrusion détectée!");
+
+        btnStopAlert.setOnClickListener(v -> {
+            // Arrêter l'alerte via le service
+            Intent serviceIntent = new Intent(this, WebSocketService.class);
+            serviceIntent.setAction("STOP_ALERT");
+            startService(serviceIntent);
+            finish();
+        });
+
+        btnContinue.setOnClickListener(v -> {
+            // Continuer l'alerte
+            finish();
+        });
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////////
+
+package com.example.farm_intelligent;
+
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.switchmaterial.SwitchMaterial;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import models.LogModel;
+import network.WebSocketManager;
+import utils.DatabaseHelper;
+import utils.PreferenceManager;
+
+public class CommandActivity extends AppCompatActivity implements WebSocketManager.ConnectionListener {
+
+    private static final String TAG = "CommandActivity";
+
+    private Button btnSendNetwork, btnSendSecurity;
+    private TextView tvModeLabel;
+    private View statusIndicatorView;
+
+    private com.google.android.material.textfield.TextInputEditText etNetworkSSID, etNetworkPassword;
+    private SwitchMaterial swSecurityEnable, swSecurityDisable;
+
+    private PreferenceManager prefManager;
+    private WebSocketManager wsManager;
+    private DatabaseHelper dbHelper;
+    private MediaPlayer mediaPlayer;
+    private AudioManager audioManager;
+    private int originalRingerMode;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_command);
+
+        prefManager = new PreferenceManager(this);
+        dbHelper = new DatabaseHelper(this);
+        audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
+
+        wsManager = WebSocketManager.getInstance(getApplicationContext(), this);
+        wsManager.setListener(this);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Paramètres de Commande");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+        initializeViews();
+        setupWebSocket();
+        setupClickListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        wsManager.setListener(this);
+        updateStatusIndicator(wsManager.isConnected());
+    }
+
+    private void initializeViews() {
+        btnSendNetwork = findViewById(R.id.btn_send_network);
+        btnSendSecurity = findViewById(R.id.btn_send_security);
+        tvModeLabel = findViewById(R.id.tv_mode_label);
+        statusIndicatorView = findViewById(R.id.tv_status_indicator);
+
+        etNetworkSSID = findViewById(R.id.et_network_ssid);
+        etNetworkPassword = findViewById(R.id.et_network_password);
+        swSecurityEnable = findViewById(R.id.sw_security_enable);
+        swSecurityDisable = findViewById(R.id.sw_security_disable);
+    }
+
+    private void setupWebSocket() {
+        String remoteUrl = prefManager.getServerUrl().isEmpty()
+                ? "wss://animaux-securiser.onrender.com/"
+                : prefManager.getServerUrl();
+        wsManager.setRemoteUrl(remoteUrl);
+        updateStatusIndicator(wsManager.isConnected());
+    }
+
+    private void setupClickListeners() {
+        btnSendNetwork.setOnClickListener(v -> sendNetworkCommand());
+        btnSendSecurity.setOnClickListener(v -> sendSecurityCommand());
+
+        swSecurityEnable.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) swSecurityDisable.setChecked(false);
+        });
+        swSecurityDisable.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) swSecurityEnable.setChecked(false);
+        });
+    }
+
+    private void sendNetworkCommand() {
+        String ssid = etNetworkSSID.getText().toString().trim();
+        String password = etNetworkPassword.getText().toString().trim();
+
+        if (ssid.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Veuillez remplir le SSID et le mot de passe", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            JSONObject command = new JSONObject();
+            JSONObject params = new JSONObject();
+
+            params.put("ssid", ssid);
+            params.put("pass", password);
+
+            command.put("type", "network_config");
+            command.put("params", params);
+
+            if (!wsManager.isConnected()) {
+                Toast.makeText(this, "Non connecté au serveur", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            wsManager.sendCommand(command);
+
+            dbHelper.addLog(new LogModel("NETWORK_COMMAND", "Configuration réseau envoyée: " + ssid, System.currentTimeMillis()));
+            Toast.makeText(this, "Configuration réseau envoyée", Toast.LENGTH_SHORT).show();
+
+        } catch (JSONException e) {
+            Log.e(TAG, "Erreur JSON", e);
+            Toast.makeText(this, "Erreur interne: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void sendSecurityCommand() {
+        Boolean alarmEnabledState = null;
+        if (swSecurityEnable.isChecked()) {
+            alarmEnabledState = true;
+        } else if (swSecurityDisable.isChecked()) {
+            alarmEnabledState = false;
+        }
+
+        if (alarmEnabledState == null) {
+            Toast.makeText(this, "Veuillez sélectionner activer ou désactiver la sécurité", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            JSONObject command = new JSONObject();
+            JSONObject params = new JSONObject();
+
+            params.put("alarmEnabled", alarmEnabledState);
+
+            command.put("type", "security_config");
+            command.put("params", params);
+
+            if (!wsManager.isConnected()) {
+                Toast.makeText(this, "Non connecté au serveur", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            wsManager.sendCommand(command);
+
+            String securityLog = "Sécurité: " + (alarmEnabledState ? "Activée" : "Désactivée");
+            dbHelper.addLog(new LogModel("SECURITY_COMMAND", securityLog, System.currentTimeMillis()));
+            Toast.makeText(this, "Commande sécurité envoyée", Toast.LENGTH_SHORT).show();
+
+        } catch (JSONException e) {
+            Log.e(TAG, "Erreur JSON", e);
+            Toast.makeText(this, "Erreur interne: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void updateStatusIndicator(boolean isConnected) {
+        int color = isConnected ? ContextCompat.getColor(this, android.R.color.holo_green_dark)
+                : ContextCompat.getColor(this, android.R.color.holo_red_light);
+        statusIndicatorView.setBackgroundColor(color);
+    }
+
+    private void playAlertSound() {
+        if (mediaPlayer != null && mediaPlayer.isPlaying()) return;
+
+        originalRingerMode = audioManager.getRingerMode();
+        try {
+            audioManager.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        } catch (SecurityException e) {
+            Log.e(TAG, "SecurityException lors de setRingerMode(NORMAL)", e);
+        }
+
+        try {
+            mediaPlayer = MediaPlayer.create(this, R.raw.alert_sound);
+            if (mediaPlayer != null) {
+                mediaPlayer.setLooping(true);
+                mediaPlayer.start();
+                new Handler(Looper.getMainLooper()).postDelayed(this::stopAlertSound, 120_000);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur lecture alerte", e);
+            if (originalRingerMode != 0) {
+                audioManager.setRingerMode(originalRingerMode);
+            }
+        }
+    }
+
+    private void stopAlertSound() {
+        if (mediaPlayer != null) {
+            mediaPlayer.stop();
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        if (audioManager != null && originalRingerMode != 0) {
+            try {
+                audioManager.setRingerMode(originalRingerMode);
+            } catch (SecurityException e) {
+                Log.e(TAG, "SecurityException lors de setRingerMode(original)", e);
+            }
+        }
+        originalRingerMode = 0;
+    }
+
+    private void showAlertDialog(String message) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Alerte Détectée")
+                .setMessage(message)
+                .setPositiveButton("Couper l'alerte", (dialog, which) -> {
+                    stopAlertSound();
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Quitter", (dialog, which) -> {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Confirmation")
+                            .setMessage("Êtes-vous sûr de vouloir quitter l'alerte ?")
+                            .setPositiveButton("Oui", (confirmDialog, confirmWhich) -> {
+                                stopAlertSound();
+                                dialog.dismiss();
+                            })
+                            .setNegativeButton("Non", null)
+                            .show();
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    @Override
+    public void onConnected() {
+        runOnUiThread(() -> {
+            updateStatusIndicator(true);
+            Toast.makeText(this, "Connecté", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    @Override
+    public void onDisconnected() {
+        runOnUiThread(() -> {
+            updateStatusIndicator(false);
+            Toast.makeText(this, "Déconnecté", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    @Override
+    public void onImageReceived(byte[] imageData) {
+        dbHelper.addLog(new LogModel("IMAGE_RECEIVED", "Photo reçue", System.currentTimeMillis()));
+        runOnUiThread(() -> Toast.makeText(this, "Photo reçue!", Toast.LENGTH_SHORT).show());
+    }
+
+    @Override
+    public void onAlertReceived(String message) {
+        runOnUiThread(() -> {
+            showAlertDialog(message);
+            playAlertSound();
+            dbHelper.addLog(new LogModel("ALERT_RECEIVED", "Alerte reçue: " + message, System.currentTimeMillis()));
+        });
+    }
+
+    @Override
+    public void onError(String error) {
+        runOnUiThread(() -> updateStatusIndicator(false));
+    }
+
+    @Override
+    public void onCommandResponse(boolean success, String message) {
+        runOnUiThread(() -> {
+            Toast.makeText(this, message, success ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+            if (success) {
+                dbHelper.addLog(new LogModel("COMMAND_RESPONSE", message, System.currentTimeMillis()));
+            }
+        });
+    }
+
+    @Override
+    public void onEspCamStatusChanged(boolean connected) {
+        // Non utilisé ici
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopAlertSound();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////
+
+package com.example.farm_intelligent;
+
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.provider.Settings;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import com.google.android.material.navigation.NavigationView;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import adapters.ImageAdapter;
+import models.ImageModel;
+import models.LogModel;
+import network.AppWebSocket;
+import network.WebSocketManager;
+import utils.DatabaseHelper;
+import utils.PreferenceManager;
+
+public class DashboardActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
+
+    private static final String TAG = "DashboardActivity";
+
+    private DrawerLayout drawerLayout;
+    private NavigationView navigationView;
+    private Toolbar toolbar;
+    private RecyclerView recyclerView;
+    private SwipeRefreshLayout swipeRefreshLayout;
+    private View layoutEmpty;
+    private View serverStatusIndicator, espCamStatusIndicator;
+    private TextView tvServerStatus, tvEspCamStatus;
+
+    private ImageAdapter imageAdapter;
+    private DatabaseHelper dbHelper;
+    private ExecutorService executor;
+    private PreferenceManager prefManager;
+    private WebSocketManager wsManager;
+
+    private MediaPlayer mediaPlayer;
+    private AudioManager audioManager;
+    private int originalRingerMode;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_dashboard);
+
+        initializeManagers();
+        initializeViews();
+        setupToolbarAndNavigation();
+        setupRecyclerView();
+
+        loadImagesFromDatabase();
+        setupSwipeRefresh();
+
+        connectWebSocket();
+
+        Intent serviceIntent = new Intent(this, WebSocketService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+    }
+
+    private void checkAndRequestDndPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (!notificationManager.isNotificationPolicyAccessGranted()) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Permission Nécessaire pour les Alertes")
+                        .setMessage("Pour garantir que vous entendiez les alertes critiques même si votre téléphone est en mode Silencieux ou Ne Pas Déranger, l'application a besoin de la permission d'accès aux notifications.")
+                        .setPositiveButton("Accorder", (dialog, which) -> {
+                            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+                            startActivity(intent);
+                        })
+                        .setNegativeButton("Annuler", (dialog, which) -> {
+                            Toast.makeText(this, "Les alertes sonores pourraient ne pas fonctionner si votre téléphone est en mode silencieux.", Toast.LENGTH_LONG).show();
+                        })
+                        .show();
+            }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkAndRequestDndPermission();
+
+        if (wsManager != null) {
+            wsManager.setListener(listener);
+            updateConnectionStatus(wsManager.isConnected(), wsManager.isEspCamConnected());
+        }
+    }
+
+    private void initializeManagers() {
+        dbHelper = new DatabaseHelper(this);
+        executor = Executors.newSingleThreadExecutor();
+        prefManager = new PreferenceManager(this);
+        audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
+
+        AppWebSocket.init(this, listener);
+        wsManager = AppWebSocket.getInstance();
+    }
+
+    private void initializeViews() {
+        drawerLayout = findViewById(R.id.drawer_layout);
+        navigationView = findViewById(R.id.nav_view);
+        toolbar = findViewById(R.id.toolbar);
+
+        recyclerView = findViewById(R.id.rv_images);
+        swipeRefreshLayout = findViewById(R.id.swipeRefresh);
+        layoutEmpty = findViewById(R.id.layout_empty);
+
+        serverStatusIndicator = findViewById(R.id.server_status_indicator);
+        espCamStatusIndicator = findViewById(R.id.esp_cam_status_indicator);
+        tvServerStatus = findViewById(R.id.tv_server_status);
+        tvEspCamStatus = findViewById(R.id.tv_esp_cam_status);
+    }
+
+    private void setupToolbarAndNavigation() {
+        setSupportActionBar(toolbar);
+
+        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar,
+                R.string.navigation_drawer_open, R.string.navigation_drawer_close);
+        drawerLayout.addDrawerListener(toggle);
+        toggle.syncState();
+
+        navigationView.setNavigationItemSelectedListener(this);
+    }
+
+    private void setupRecyclerView() {
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
+        imageAdapter = new ImageAdapter(this);
+        recyclerView.setAdapter(imageAdapter);
+
+        imageAdapter.setOnImageClickListener(new ImageAdapter.OnImageClickListener() {
+            @Override
+            public void onImageClick(ImageModel image) {
+                Intent intent = new Intent(DashboardActivity.this, ImageEditorActivity.class);
+                intent.putExtra("image_uri", image.getLocalPath());
+                startActivity(intent);
+            }
+
+            @Override
+            public void onImageLongClick(ImageModel image) {}
+        });
+
+        executor.execute(() -> {
+            dbHelper.clearInvalidImages();
+            runOnUiThread(this::loadImagesFromDatabase);
+        });
+    }
+
+    private void showAlertDialog(String message) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Alerte Détectée")
+                .setMessage(message)
+                .setPositiveButton("Arrêter l'alerte", (dialog, which) -> {
+                    stopAlertSound();
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss())
+                .setCancelable(false)
+                .show();
+    }
+
+    private void playAlertSound() {
+        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+            return;
+        }
+
+        boolean permissionGranted = isDndPermissionGranted();
+
+        if (permissionGranted) {
+            originalRingerMode = audioManager.getRingerMode();
+            try {
+                audioManager.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+            } catch (SecurityException e) {
+                Log.e(TAG, "SecurityException lors de setRingerMode(NORMAL)", e);
+                permissionGranted = false;
+            }
+        } else {
+            Log.w(TAG, "Permission DND non accordée. L'alerte sonnera selon le mode actuel du téléphone.");
+        }
+
+        try {
+            mediaPlayer = MediaPlayer.create(this, R.raw.alert_sound);
+            if (mediaPlayer != null) {
+                mediaPlayer.setLooping(true);
+                mediaPlayer.start();
+
+                new Handler(Looper.getMainLooper()).postDelayed(this::stopAlertSound, 120_000);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur lecture alerte", e);
+            if (permissionGranted && originalRingerMode != 0) {
+                audioManager.setRingerMode(originalRingerMode);
+            }
+        }
+    }
+
+    private void stopAlertSound() {
+        if (mediaPlayer != null) {
+            mediaPlayer.stop();
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+
+        if (audioManager != null && isDndPermissionGranted()) {
+            if (originalRingerMode != 0) {
+                try {
+                    audioManager.setRingerMode(originalRingerMode);
+                } catch (SecurityException e) {
+                    Log.e(TAG, "SecurityException lors de setRingerMode(original)", e);
+                }
+            }
+        }
+        originalRingerMode = 0;
+    }
+
+    private boolean isDndPermissionGranted() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            return notificationManager.isNotificationPolicyAccessGranted();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.dashboard_menu_actions, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.action_refresh) {
+            if (wsManager != null) wsManager.disconnect();
+            connectWebSocket();
+            loadImagesFromDatabase();
+            Toast.makeText(this, "Actualisation...", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.action_logout) {
+            performLogout();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.nav_dashboard) {
+            // Already here
+        } else if (id == R.id.nav_gallery) {
+            startActivity(new Intent(this, GalleryActivity.class));
+        } else if (id == R.id.nav_history) {
+            startActivity(new Intent(this, HistoryActivity.class));
+        } else if (id == R.id.nav_command) {
+            startActivity(new Intent(this, CommandActivity.class));
+        } else if (id == R.id.nav_settings) {
+            startActivity(new Intent(this, SettingsActivity.class));
+        } else if (id == R.id.nav_logout) {
+            performLogout();
+        }
+
+        drawerLayout.closeDrawer(GravityCompat.START);
+        return true;
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Déconnexion")
+                .setMessage("Voulez-vous vraiment vous déconnecter?")
+                .setPositiveButton("Oui", (dialog, which) -> {
+                    Toast.makeText(this, "Déconnexion...", Toast.LENGTH_SHORT).show();
+                    startActivity(new Intent(this, LoginActivity.class));
+                    finish();
+                })
+                .setNegativeButton("Non", null)
+                .show();
+    }
+
+    private void performLogout() {
+        if (wsManager != null) {
+            wsManager.disconnect();
+        }
+        Toast.makeText(this, "Déconnexion...", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, LoginActivity.class));
+        finish();
+    }
+
+    private void setupSwipeRefresh() {
+        swipeRefreshLayout.setOnRefreshListener(() -> {
+            if (wsManager != null) wsManager.disconnect();
+            connectWebSocket();
+            loadImagesFromDatabase();
+            swipeRefreshLayout.setRefreshing(false);
+        });
+    }
+
+    private void loadImagesFromDatabase() {
+        executor.execute(() -> {
+            List<ImageModel> images = dbHelper.getAllImages();
+            runOnUiThread(() -> {
+                if (images == null || images.isEmpty()) {
+                    layoutEmpty.setVisibility(View.VISIBLE);
+                    recyclerView.setVisibility(View.GONE);
+                } else {
+                    layoutEmpty.setVisibility(View.GONE);
+                    recyclerView.setVisibility(View.VISIBLE);
+                    imageAdapter.addImages(images);
+                }
+            });
+        });
+    }
+
+    private WebSocketManager.ConnectionListener listener = new WebSocketManager.ConnectionListener() {
+        @Override
+        public void onConnected() {
+            runOnUiThread(() -> {
+                updateConnectionStatus(true, wsManager.isEspCamConnected());
+                Toast.makeText(DashboardActivity.this, "Connecté au serveur", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @Override
+        public void onDisconnected() {
+            runOnUiThread(() -> {
+                updateConnectionStatus(false, false);
+                Toast.makeText(DashboardActivity.this, "Déconnecté", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @Override
+        public void onError(String error) {
+            runOnUiThread(() -> updateConnectionStatus(false, false));
+        }
+
+        @Override
+        public void onImageReceived(byte[] imageData) {
+            if (imageData == null || imageData.length == 0) {
+                runOnUiThread(() -> Toast.makeText(DashboardActivity.this, "Image invalide", Toast.LENGTH_SHORT).show());
+                return;
+            }
+            executor.execute(() -> {
+                long result = dbHelper.addImageBinary(imageData);
+                if (result != -1) {
+                    ImageModel newImage = new ImageModel();
+                    newImage.setLocalPath(String.valueOf(result)); // Utilise l'ID comme chemin
+                    newImage.setTimestamp(System.currentTimeMillis());
+                    newImage.setFavorite(false);
+                    runOnUiThread(() -> {
+                        imageAdapter.addImage(newImage);
+                        layoutEmpty.setVisibility(View.GONE);
+                        recyclerView.setVisibility(View.VISIBLE);
+                        dbHelper.addLog(new LogModel("IMAGE_RECEIVED", "Photo reçue", System.currentTimeMillis()));
+                    });
+                }
+            });
+        }
+
+        @Override
+        public void onAlertReceived(String message) {
+            runOnUiThread(() -> {
+                showAlertDialog(message);
+                playAlertSound();
+                dbHelper.addLog(new LogModel("ALERT_RECEIVED", "Alerte: " + message, System.currentTimeMillis()));
+            });
+        }
+
+        @Override
+        public void onCommandResponse(boolean success, String message) {
+            runOnUiThread(() -> {
+                Toast.makeText(DashboardActivity.this, message, success ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+                if (success) {
+                    dbHelper.addLog(new LogModel("COMMAND_RESPONSE", message, System.currentTimeMillis()));
+                }
+            });
+        }
+
+        @Override
+        public void onEspCamStatusChanged(boolean connected) {
+            runOnUiThread(() -> updateConnectionStatus(wsManager.isConnected(), connected));
+        }
+    };
+
+    private void connectWebSocket() {
+        if (wsManager == null) return;
+
+        String remoteUrl = prefManager.getServerUrl().isEmpty()
+                ? "wss://animaux-securiser.onrender.com/"
+                : prefManager.getServerUrl();
+
+        wsManager.setRemoteUrl(remoteUrl);
+        wsManager.connect();
+    }
+
+    private void updateConnectionStatus(boolean serverConnected, boolean espConnected) {
+        if (serverStatusIndicator == null || espCamStatusIndicator == null) return;
+
+        int green = ContextCompat.getColor(this, android.R.color.holo_green_dark);
+        int red = ContextCompat.getColor(this, android.R.color.holo_red_light);
+
+        serverStatusIndicator.setBackgroundColor(serverConnected ? green : red);
+        tvServerStatus.setText(serverConnected ? "Serveur: Connecté" : "Serveur: Déconnecté");
+
+        espCamStatusIndicator.setBackgroundColor(espConnected ? green : red);
+        tvEspCamStatus.setText(espConnected ? "ESP32: Connecté" : "ESP32: Déconnecté");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executor != null && !executor.isShutdown()) executor.shutdown();
+        stopAlertSound();
+    }
+}
+////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.annotation.SuppressLint;
+import android.content.Intent;
+import android.os.Bundle;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import adapters.ImageAdapter;
+import models.ImageModel;
+import utils.DatabaseHelper;
+import utils.ThemeManager;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+public class GalleryActivity extends AppCompatActivity {
+
+    private RecyclerView rvGallery;
+    private ImageAdapter adapter;
+    private List<ImageModel> imageList;
+    private DatabaseHelper dbHelper;
+    private ThemeManager themeManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_gallery);
+
+        themeManager = new ThemeManager(this);
+        themeManager.applyTheme();
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        Objects.requireNonNull(getSupportActionBar()).setTitle("Galerie");
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        dbHelper = new DatabaseHelper(this);
+        imageList = new ArrayList<>();
+        rvGallery = findViewById(R.id.rv_gallery);
+        rvGallery.setLayoutManager(new GridLayoutManager(this, 2));
+        adapter = new ImageAdapter(this);
+
+        adapter.setOnImageClickListener(new ImageAdapter.OnImageClickListener() {
+            @Override
+            public void onImageClick(ImageModel image) {
+                Intent intent = new Intent(GalleryActivity.this, ImageEditorActivity.class);
+                intent.putExtra("image_uri", image.getLocalPath());
+                startActivity(intent);
+            }
+
+            @Override
+            public void onImageLongClick(ImageModel image) {}
+        });
+
+        rvGallery.setAdapter(adapter);
+        loadImages();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void loadImages() {
+        imageList.clear();
+        imageList.addAll(dbHelper.getAllImages());
+        adapter.addImages(imageList);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) dbHelper.close();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+}
+//////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.os.Bundle;
+import android.view.animation.AnimationUtils;
+import android.widget.Button;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import adapters.LogAdapter;
+import utils.DatabaseHelper;
+import utils.ThemeManager;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import models.LogModel;
+
+public class HistoryActivity extends AppCompatActivity {
+
+    private RecyclerView rvHistory;
+    private LogAdapter adapter;
+    private List<LogModel> logList;
+    private DatabaseHelper dbHelper;
+    private ThemeManager themeManager;
+    private Button btnClearHistory;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_history);
+
+        themeManager = new ThemeManager(this);
+        themeManager.applyTheme();
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        Objects.requireNonNull(getSupportActionBar()).setTitle("Historique");
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        dbHelper = new DatabaseHelper(this);
+        logList = new ArrayList<>();
+        adapter = new LogAdapter(this, logList);
+        rvHistory = findViewById(R.id.rv_history);
+        rvHistory.setLayoutManager(new LinearLayoutManager(this));
+        rvHistory.setAdapter(adapter);
+        rvHistory.setLayoutAnimation(AnimationUtils.loadLayoutAnimation(this, R.anim.layout_animation_fall_down));
+
+        btnClearHistory = findViewById(R.id.btn_clear_history);
+        btnClearHistory.setOnClickListener(v -> clearHistory());
+
+        loadLogs();
+    }
+
+    private void loadLogs() {
+        logList.clear();
+        logList.addAll(dbHelper.getAllLogs());
+        adapter.notifyDataSetChanged();
+        rvHistory.scheduleLayoutAnimation();
+    }
+
+    private void clearHistory() {
+        dbHelper.deleteAllLogs();
+        logList.clear();
+        adapter.notifyDataSetChanged();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) dbHelper.close();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+}
+//////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.Manifest;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Log;
+import android.view.MenuItem;
+import android.widget.ImageView;
+import android.widget.SeekBar;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
+import com.google.android.material.button.MaterialButton;
+import com.yalantis.ucrop.UCrop;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Objects;
+
+import models.ImageModel;
+import models.LogModel;
+import utils.DatabaseHelper;
+import utils.ImageProcessor;
+import utils.SharingManager;
+
+public class ImageEditorActivity extends AppCompatActivity {
+
+    private ImageView ivPreview;
+    private SeekBar sbBrightness;
+    private MaterialButton btnCrop, btnDelete, btnShare, btnSave;
+
+    private Bitmap originalBitmap;
+    private Bitmap editedBitmap;
+    private ImageProcessor imageProcessor;
+    private SharingManager sharingManager;
+    private DatabaseHelper dbHelper;
+    private String imageId;
+
+    private static final String TAG = "ImageEditorActivity";
+    private ActivityResultLauncher<Intent> cropLauncher;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_image_editor);
+
+        dbHelper = new DatabaseHelper(this);
+        imageProcessor = new ImageProcessor();
+        sharingManager = new SharingManager(this);
+
+        getIntentData();
+        initViews();
+        setupToolbar();
+        setupCropLauncher();
+        checkAndInitialize();
+    }
+
+    private void setupCropLauncher() {
+        cropLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                final Uri resultUri = UCrop.getOutput(result.getData());
+                if (resultUri != null) {
+                    try (InputStream inputStream = getContentResolver().openInputStream(resultUri)) {
+                        if (inputStream != null) {
+                            editedBitmap = BitmapFactory.decodeStream(inputStream);
+                            if (editedBitmap != null) {
+                                ivPreview.setImageBitmap(editedBitmap);
+                                originalBitmap = editedBitmap.copy(editedBitmap.getConfig(), true);
+                                dbHelper.addLog(new LogModel("IMAGE_CROPPED", "Image recadrée", System.currentTimeMillis()));
+                                cleanUpTempFiles();
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Erreur chargement image recadrée", e);
+                        Toast.makeText(this, "Erreur recadrage: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        });
+    }
+
+    private void checkAndInitialize() {
+        if (checkPermissions()) {
+            loadImage();
+            setupClickListeners();
+            setupSeekBars();
+        } else {
+            requestPermissions();
+        }
+    }
+
+    private boolean checkPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED;
+        } else {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        }
+    }
+
+    private void requestPermissions() {
+        String[] permissions;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions = new String[]{Manifest.permission.READ_MEDIA_IMAGES};
+        } else {
+            permissions = new String[]{
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+            };
+        }
+        ActivityCompat.requestPermissions(this, permissions, 100);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 100) {
+            boolean allGranted = true;
+            for (int grantResult : grantResults) {
+                if (grantResult != PackageManager.PERMISSION_GRANTED) {
+                    allGranted = false;
+                    break;
+                }
+            }
+            if (allGranted) {
+                checkAndInitialize();
+            } else {
+                Toast.makeText(this, "Permissions nécessaires refusées", Toast.LENGTH_LONG).show();
+                finish();
+            }
+        }
+    }
+
+    private void getIntentData() {
+        Intent intent = getIntent();
+        imageId = intent.getStringExtra("image_uri");
+        if (imageId == null) {
+            Log.e(TAG, "ID image null dans l'intent");
+            Toast.makeText(this, "Erreur: Image non valide", Toast.LENGTH_SHORT).show();
+            finish();
+        }
+    }
+
+    private void initViews() {
+        ivPreview = findViewById(R.id.iv_preview);
+        sbBrightness = findViewById(R.id.sb_brightness);
+        btnCrop = findViewById(R.id.btn_crop);
+        btnDelete = findViewById(R.id.btn_delete);
+        btnShare = findViewById(R.id.btn_share);
+        btnSave = findViewById(R.id.btn_save);
+    }
+
+    private void setupToolbar() {
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Éditeur d'image");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+    }
+
+    private void loadImage() {
+        if (imageId != null) {
+            try {
+                long id = Long.parseLong(imageId);
+                byte[] imageData = dbHelper.getImageBinary(id);
+
+                if (imageData != null && imageData.length > 0) {
+                    originalBitmap = BitmapFactory.decodeByteArray(imageData, 0, imageData.length);
+                    if (originalBitmap != null) {
+                        editedBitmap = originalBitmap.copy(originalBitmap.getConfig(), true);
+                        ivPreview.setImageBitmap(editedBitmap);
+                        dbHelper.addLog(new LogModel("IMAGE_LOADED", "Image chargée pour édition", System.currentTimeMillis()));
+                    } else {
+                        Toast.makeText(this, "Erreur décodage image", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+                } else {
+                    Toast.makeText(this, "Image non trouvée", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Erreur chargement image", e);
+                Toast.makeText(this, "Erreur chargement image", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        }
+    }
+
+    private void setupClickListeners() {
+        btnCrop.setOnClickListener(v -> startCropActivity());
+        btnDelete.setOnClickListener(v -> deleteImage());
+        btnShare.setOnClickListener(v -> shareImage());
+        btnSave.setOnClickListener(v -> saveImage());
+    }
+
+    private void setupSeekBars() {
+        sbBrightness.setMax(200);
+        sbBrightness.setProgress(100);
+        sbBrightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && originalBitmap != null) {
+                    float brightness = (progress - 100) / 100f;
+                    editedBitmap = imageProcessor.adjustBrightness(originalBitmap, brightness);
+                    ivPreview.setImageBitmap(editedBitmap);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                dbHelper.addLog(new LogModel("BRIGHTNESS_ADJUSTED", "Luminosité ajustée", System.currentTimeMillis()));
+            }
+        });
+    }
+
+    private void startCropActivity() {
+        if (editedBitmap == null) {
+            Toast.makeText(this, "Aucune image à recadrer", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            File cropDir = new File(getCacheDir(), "crop_temp");
+            if (!cropDir.exists()) cropDir.mkdirs();
+
+            File tempFile = new File(cropDir, "temp_crop_source.jpg");
+            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                editedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);
+            }
+
+            Uri cropSourceUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", tempFile);
+            File cropDestFile = new File(cropDir, "cropped_" + System.currentTimeMillis() + ".jpg");
+            Uri destUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", cropDestFile);
+
+            Intent cropIntent = UCrop.of(cropSourceUri, destUri)
+                    .withAspectRatio(1, 1)
+                    .withMaxResultSize(1024, 1024)
+                    .getIntent(this);
+            cropLauncher.launch(cropIntent);
+
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur démarrage recadrage", e);
+            Toast.makeText(this, "Erreur recadrage: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void cleanUpTempFiles() {
+        File cropDir = new File(getCacheDir(), "crop_temp");
+        if (cropDir.exists()) {
+            File[] files = cropDir.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    file.delete();
+                }
+            }
+        }
+    }
+
+    private void deleteImage() {
+        if (imageId == null) {
+            Toast.makeText(this, "Erreur: Image non valide", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            long id = Long.parseLong(imageId);
+            int deleted = dbHelper.deleteImageById(id);
+            if (deleted > 0) {
+                Toast.makeText(this, "Image supprimée", Toast.LENGTH_SHORT).show();
+                dbHelper.addLog(new LogModel("IMAGE_DELETED", "Image supprimée", System.currentTimeMillis()));
+                finish();
+            } else {
+                Toast.makeText(this, "Échec suppression image", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur suppression", e);
+            Toast.makeText(this, "Erreur suppression", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void shareImage() {
+        if (editedBitmap != null) {
+            sharingManager.shareImage(editedBitmap);
+            dbHelper.addLog(new LogModel("IMAGE_SHARED", "Image partagée", System.currentTimeMillis()));
+        } else {
+            Toast.makeText(this, "Aucune image à partager", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void saveImage() {
+        if (editedBitmap == null) {
+            Toast.makeText(this, "Aucune image à sauvegarder", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            Uri imageUri = saveBitmapToGallery(editedBitmap, "edited_image_" + System.currentTimeMillis() + ".jpg");
+            if (imageUri != null) {
+                Toast.makeText(this, "Image sauvegardée", Toast.LENGTH_SHORT).show();
+                dbHelper.addLog(new LogModel("IMAGE_SAVED", "Image éditée et sauvegardée", System.currentTimeMillis()));
+                finish();
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Erreur sauvegarde image", e);
+            Toast.makeText(this, "Erreur sauvegarde: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private Uri saveBitmapToGallery(Bitmap bitmap, String filename) throws IOException {
+        ContentResolver resolver = getContentResolver();
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
+        contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/FarmIntelligent");
+        }
+        Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues);
+        if (uri == null) {
+            throw new IOException("Échec création URI MediaStore");
+        }
+        try (OutputStream os = resolver.openOutputStream(uri)) {
+            if (os != null) {
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, os);
+            }
+        }
+        return uri;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        cleanUpTempFiles();
+        if (originalBitmap != null && !originalBitmap.isRecycled()) {
+            originalBitmap.recycle();
+        }
+        if (editedBitmap != null && !editedBitmap.isRecycled()) {
+            editedBitmap.recycle();
+        }
+    }
+}
+//////////////////////////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.widget.CheckBox;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+
+import utils.DatabaseHelper;
+import utils.PreferenceManager;
+import utils.ThemeManager;
+
+public class LoginActivity extends AppCompatActivity {
+
+    private TextInputEditText etUsername, etPassword;
+    private CheckBox cbRememberMe;
+    private MaterialButton btnLogin;
+    private TextView tvCreateNewAccount, tvForgotPassword;
+    private PreferenceManager prefManager;
+    private ThemeManager themeManager;
+    private DatabaseHelper dbHelper;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Le R.layout.activity_login doit correspondre au premier XML corrigé.
+        setContentView(R.layout.activity_login);
+
+        themeManager = new ThemeManager(this);
+        themeManager.applyTheme();
+
+        initViews();
+        initManagers();
+        autoLoginIfExists();
+        setupClickListeners();
+    }
+
+    private void initViews() {
+        etUsername = findViewById(R.id.et_username);
+        etPassword = findViewById(R.id.et_password);
+        cbRememberMe = findViewById(R.id.cb_remember_me);
+        btnLogin = findViewById(R.id.btn_login);
+        tvCreateNewAccount = findViewById(R.id.tv_create_new_account);
+        tvForgotPassword = findViewById(R.id.tv_forgot_password);
+    }
+
+    private void initManagers() {
+        prefManager = new PreferenceManager(this);
+        dbHelper = new DatabaseHelper(this);
+    }
+
+    private void autoLoginIfExists() {
+        if (prefManager.isLoggedIn()) {
+            String username = prefManager.getSavedUsername();
+            String password = prefManager.getSavedPassword();
+            if (!TextUtils.isEmpty(username) && !TextUtils.isEmpty(password)) {
+                if (dbHelper.checkUserCredentials(username, password)) {
+                    startDashboard();
+                } else {
+                    prefManager.clearSavedCredentials();
+                }
+            }
+        }
+    }
+
+    private void setupClickListeners() {
+        btnLogin.setOnClickListener(v -> handleLogin());
+        tvForgotPassword.setOnClickListener(v -> handleForgotPassword());
+        tvCreateNewAccount.setOnClickListener(v -> {
+            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            finish();
+        });
+    }
+
+    private void handleLogin() {
+        // Utilisation de .getText() sans Objects.requireNonNull() pour la simplification et l'optimisation
+        String username = etUsername.getText() != null ? etUsername.getText().toString().trim() : "";
+        String password = etPassword.getText() != null ? etPassword.getText().toString().trim() : "";
+
+        if (TextUtils.isEmpty(username) || TextUtils.isEmpty(password)) {
+            Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!isNetworkAvailable() && !dbHelper.checkUserExists(username)) {
+            Toast.makeText(this, "Connexion requise pour cet utilisateur", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (dbHelper.checkUserCredentials(username, password)) {
+            prefManager.setLoggedIn(true);
+            prefManager.saveCurrentUsername(username);
+
+            if (cbRememberMe.isChecked()) {
+                prefManager.saveCredentials(username, password);
+            } else {
+                prefManager.clearSavedCredentials();
+            }
+
+            startDashboard();
+        } else {
+            Toast.makeText(this, "Identifiants invalides", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void handleForgotPassword() {
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setHint("Réponse");
+
+        // La variable `username` doit être finale ou effectivement finale pour être utilisée dans la lambda.
+        final String currentUsername = etUsername.getText() != null ? etUsername.getText().toString().trim() : "";
+
+        new AlertDialog.Builder(this)
+                .setTitle("Vérification")
+                .setMessage("Combien font 3 + 5 ?")
+                .setView(input)
+                .setPositiveButton("Valider", (dialog, which) -> {
+                    String answer = input.getText().toString().trim();
+                    if (answer.equals("8")) {
+                        // Utilisation de la variable currentUsername capturée
+                        String password = dbHelper.getPasswordForUser(currentUsername);
+                        if (!TextUtils.isEmpty(password)) {
+                            // Avertissement: Afficher le mot de passe est une mauvaise pratique de sécurité!
+                            Toast.makeText(this, "Mot de passe: " + password, Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(this, "Utilisateur non trouvé", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(this, "Réponse incorrecte", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Annuler", null)
+                .show();
+    }
+
+    private boolean isNetworkAvailable() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            // L'utilisation de getActiveNetworkInfo() est obsolète mais conservée pour ne pas modifier le fonctionnement
+            @SuppressWarnings("deprecation")
+            NetworkInfo ni = cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected();
+        }
+        return false;
+    }
+
+    private void startDashboard() {
+        startActivity(new Intent(this, DashboardActivity.class));
+        finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        new AlertDialog.Builder(this)
+                .setTitle("Quitter l'application")
+                .setMessage("Voulez-vous vraiment quitter l'application ?")
+                .setPositiveButton("Oui", (dialog, which) -> super.onBackPressed())
+                .setNegativeButton("Non", null)
+                .show();
+    }
+}
+/////////////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.WindowManager;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import utils.DatabaseHelper;
+import utils.PreferenceManager;
+import utils.ThemeManager;
+
+public class MainActivity extends AppCompatActivity {
+    private PreferenceManager prefManager;
+    private DatabaseHelper dbHelper;
+    private ThemeManager themeManager;
+
+    private static final int SPLASH_SCREEN_TIMEOUT = 3000;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN);
+
+        setContentView(R.layout.activity_main);
+
+        themeManager = new ThemeManager(this);
+        themeManager.applyTheme();
+        initManagers();
+
+        new Handler(Looper.getMainLooper()).postDelayed(this::checkUserExistsAndRedirect, SPLASH_SCREEN_TIMEOUT);
+    }
+
+    private void initManagers() {
+        prefManager = new PreferenceManager(this);
+        dbHelper = new DatabaseHelper(this);
+    }
+
+    private void checkUserExistsAndRedirect() {
+        if (prefManager.isLoggedIn()) {
+            startDashboard();
+        } else {
+            if (dbHelper.getUserCount() > 0) {
+                startActivity(new Intent(this, LoginActivity.class));
+                finish();
+            } else {
+                startActivity(new Intent(this, RegisterActivity.class));
+                finish();
+            }
+        }
+    }
+
+    private void startDashboard() {
+        startActivity(new Intent(this, DashboardActivity.class));
+        finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+    }
+}
+//////////////////////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+
+// Retiré l'import java.util.Objects car nous ne l'utiliserons plus
+// import java.util.Objects;
+
+import utils.DatabaseHelper;
+import utils.PreferenceManager;
+import utils.ThemeManager;
+
+public class RegisterActivity extends AppCompatActivity {
+
+    private TextInputEditText etUsername, etPassword, etConfirmPassword;
+    private MaterialButton btnRegister;
+    private TextView tvLogin;
+    private DatabaseHelper dbHelper;
+    private PreferenceManager prefManager;
+    private ThemeManager themeManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_register);
+
+        themeManager = new ThemeManager(this);
+        themeManager.applyTheme();
+
+        dbHelper = new DatabaseHelper(this);
+        prefManager = new PreferenceManager(this);
+
+        initViews();
+        setupClickListeners();
+    }
+
+    private void initViews() {
+        etUsername = findViewById(R.id.et_username);
+        etPassword = findViewById(R.id.et_password);
+        etConfirmPassword = findViewById(R.id.et_confirm_password);
+        btnRegister = findViewById(R.id.btn_register);
+        tvLogin = findViewById(R.id.tv_login);
+    }
+
+    private void setupClickListeners() {
+        btnRegister.setOnClickListener(v -> handleRegister());
+
+        tvLogin.setOnClickListener(v -> {
+            startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
+            finish();
+        });
+    }
+
+    private void handleRegister() {
+        // CORRECTION: Optimisation de la récupération du texte
+        // On vérifie si getText() est nul (bien que peu probable après findViewById) et on trim.
+        String username = etUsername.getText() != null ? etUsername.getText().toString().trim() : "";
+        String password = etPassword.getText() != null ? etPassword.getText().toString().trim() : "";
+        String confirmPassword = etConfirmPassword.getText() != null ? etConfirmPassword.getText().toString().trim() : "";
+
+        if (TextUtils.isEmpty(username) || TextUtils.isEmpty(password) || TextUtils.isEmpty(confirmPassword)) {
+            Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (username.length() < 3) {
+            Toast.makeText(this, "Le nom d'utilisateur doit contenir au moins 3 caractères", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (password.length() < 6) {
+            Toast.makeText(this, "Le mot de passe doit contenir au moins 6 caractères", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            Toast.makeText(this, "Les mots de passe ne correspondent pas", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (dbHelper.checkUserExists(username)) {
+            Toast.makeText(this, "Cet utilisateur existe déjà", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Le reste de la logique reste inchangé
+        long result = dbHelper.insertUser(username, password);
+
+        if (result > 0) {
+            Toast.makeText(this, "Inscription réussie", Toast.LENGTH_SHORT).show();
+
+            prefManager.setLoggedIn(true);
+            prefManager.saveCurrentUsername(username);
+
+            startActivity(new Intent(this, DashboardActivity.class));
+            finish();
+        } else {
+            Toast.makeText(this, "Erreur lors de l'inscription", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        new AlertDialog.Builder(this)
+                .setTitle("Quitter l'application")
+                .setMessage("Voulez-vous vraiment quitter l'application ?")
+                .setPositiveButton("Oui", (dialog, which) -> super.onBackPressed())
+                .setNegativeButton("Non", null)
+                .show();
+    }
+}
+////////////////////////////////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.os.Bundle;
+import android.view.MenuItem;
+import android.widget.EditText;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+
+import com.google.android.material.button.MaterialButton;
+
+import java.io.File;
+
+import network.WebSocketManager;
+import utils.DatabaseHelper;
+import utils.PreferenceManager;
+import utils.ThemeManager;
+
+public class SettingsActivity extends AppCompatActivity {
+
+    private Switch swThemeMode, swAutoSave, swFacebookSharing, swWhatsappSharing;
+    private TextView tvStorageInfo;
+    private EditText etServerUrl;
+    private MaterialButton btnClearStorage, btnSaveSettings;
+
+    private PreferenceManager prefManager;
+    private ThemeManager themeManager;
+    private DatabaseHelper dbHelper;
+    private WebSocketManager wsManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_settings);
+
+        themeManager = new ThemeManager(this);
+        themeManager.applyTheme();
+
+        initViews();
+        setupToolbar();
+
+        prefManager = new PreferenceManager(this);
+        dbHelper = new DatabaseHelper(this);
+        wsManager = WebSocketManager.getInstance(this, new WebSocketManager.ConnectionListener() {
+            @Override
+            public void onConnected() {}
+
+            @Override
+            public void onDisconnected() {}
+
+            @Override
+            public void onImageReceived(byte[] imageData) {}
+
+            @Override
+            public void onAlertReceived(String message) {}
+
+            @Override
+            public void onError(String error) {}
+
+            @Override
+            public void onCommandResponse(boolean success, String message) {
+                runOnUiThread(() -> Toast.makeText(SettingsActivity.this, message, Toast.LENGTH_SHORT).show());
+            }
+
+            @Override
+            public void onEspCamStatusChanged(boolean connected) {}
+        });
+
+        loadCurrentSettings();
+        setupClickListeners();
+        updateStorageInfo();
+    }
+
+    private void initViews() {
+        swThemeMode = findViewById(R.id.sw_theme_mode);
+        swAutoSave = findViewById(R.id.sw_auto_save);
+        swFacebookSharing = findViewById(R.id.sw_facebook_sharing);
+        swWhatsappSharing = findViewById(R.id.sw_whatsapp_sharing);
+        tvStorageInfo = findViewById(R.id.tv_storage_info);
+        etServerUrl = findViewById(R.id.et_server_url);
+        btnClearStorage = findViewById(R.id.btn_clear_storage);
+        btnSaveSettings = findViewById(R.id.btn_save_settings);
+    }
+
+    private void setupToolbar() {
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Paramètres");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+    }
+
+    private void loadCurrentSettings() {
+        swThemeMode.setChecked(prefManager.isDarkTheme());
+        swAutoSave.setChecked(prefManager.isAutoSaveEnabled());
+        swFacebookSharing.setChecked(prefManager.isFacebookSharingEnabled());
+        swWhatsappSharing.setChecked(prefManager.isWhatsappSharingEnabled());
+        etServerUrl.setText(prefManager.getServerUrl());
+    }
+
+    private void setupClickListeners() {
+        swThemeMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefManager.setDarkTheme(isChecked);
+            themeManager.applyTheme();
+            recreate();
+        });
+
+        swAutoSave.setOnCheckedChangeListener((buttonView, isChecked) -> prefManager.setAutoSaveEnabled(isChecked));
+        swFacebookSharing.setOnCheckedChangeListener((buttonView, isChecked) -> prefManager.setFacebookSharingEnabled(isChecked));
+        swWhatsappSharing.setOnCheckedChangeListener((buttonView, isChecked) -> prefManager.setWhatsappSharingEnabled(isChecked));
+
+        btnSaveSettings.setOnClickListener(v -> saveSettings());
+        btnClearStorage.setOnClickListener(v -> clearStorage());
+    }
+
+    private void saveSettings() {
+        String serverUrl = normalizeWsUrl(etServerUrl.getText().toString());
+        prefManager.setServerUrl(serverUrl);
+        Toast.makeText(this, "Paramètres sauvegardés", Toast.LENGTH_SHORT).show();
+    }
+
+    private String normalizeWsUrl(String url) {
+        if (url == null) return null;
+        url = url.trim();
+        if (url.isEmpty()) return null;
+
+        if (!url.startsWith("wss://")) {
+            url = url.replace("ws://", "wss://");
+            if (!url.startsWith("wss://")) url = "wss://" + url;
+        }
+        return url;
+    }
+
+    private void clearStorage() {
+        int deletedCount = dbHelper.clearAllImages();
+        clearImageFiles();
+        updateStorageInfo();
+        Toast.makeText(this, deletedCount + " images supprimées", Toast.LENGTH_SHORT).show();
+    }
+
+    private void clearImageFiles() {
+        File imagesDir = new File(getFilesDir(), "images");
+        if (imagesDir.exists() && imagesDir.isDirectory()) {
+            File[] files = imagesDir.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    file.delete();
+                }
+            }
+        }
+    }
+
+    private void updateStorageInfo() {
+        int imageCount = dbHelper.getImageCount();
+        long dbSize = dbHelper.getDatabaseSize();
+        String txt = String.format("Images: %d\nTaille: %.2f MB", imageCount, dbSize / (1024.0 * 1024.0));
+        tvStorageInfo.setText(txt);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) dbHelper.close();
+    }
+}
+////////////////////////////////////////////////////////////////////////////////////////
+package com.example.farm_intelligent;
+
+import android.annotation.SuppressLint;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.util.Log;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+
+import network.AppWebSocket;
+import network.WebSocketManager;
+import utils.PreferenceManager;
+
+public class WebSocketService extends Service {
+
+    private static final String TAG = "WebSocketService";
+    private static final int NOTIFICATION_ID = 1;
+    private static final String CHANNEL_ID = "WebSocketServiceChannel";
+    private WebSocketManager wsManager;
+    private PreferenceManager prefManager;
+    private MediaPlayer mediaPlayer;
+    private Ringtone ringtone;
+    private AudioManager audioManager;
+    private int originalRingerMode;
+
+    @SuppressLint("ForegroundServiceType")
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        prefManager = new PreferenceManager(this);
+        audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
+        createNotificationChannel();
+        startForeground(NOTIFICATION_ID, createNotification());
+
+        wsManager = AppWebSocket.getInstance();
+        if (wsManager == null) {
+            Log.e(TAG, "WebSocketManager not initialized. Ensure AppWebSocket.init() is called first.");
+            stopSelf();
+            return;
+        }
+
+        wsManager.setListener(new WebSocketManager.ConnectionListener() {
+            @Override
+            public void onConnected() {
+                Log.d(TAG, "Service WebSocket connecté");
+            }
+
+            @Override
+            public void onDisconnected() {
+                Log.d(TAG, "Service WebSocket déconnecté");
+            }
+
+            @Override
+            public void onError(String error) {
+                Log.e(TAG, "Erreur dans le service: " + error);
+            }
+
+            @Override
+            public void onImageReceived(byte[] imageData) {
+                // Non utilisé ici
+            }
+
+            @Override
+            public void onAlertReceived(String message) {
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    Toast.makeText(WebSocketService.this, "Alerte: " + message, Toast.LENGTH_LONG).show();
+                    playAlertSound();
+                });
+            }
+
+            @Override
+            public void onCommandResponse(boolean success, String message) {
+                new Handler(Looper.getMainLooper()).post(() ->
+                        Toast.makeText(WebSocketService.this, message, success ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show());
+            }
+
+            @Override
+            public void onEspCamStatusChanged(boolean connected) {
+                Log.d(TAG, "ESP32-CAM status: " + (connected ? "Connecté" : "Déconnecté"));
+            }
+        });
+
+        connectWebSocket();
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "WebSocket Service",
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(channel);
+        }
+    }
+
+    private Notification createNotification() {
+        return new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("Farm Intelligent")
+                .setContentText("Service de surveillance actif")
+                .setSmallIcon(R.drawable.ic_notification)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build();
+    }
+
+    private void connectWebSocket() {
+        String remoteUrl = prefManager.getServerUrl().isEmpty()
+                ? "wss://fiarovana-biby-fiompy.onrender.com/"
+                : prefManager.getServerUrl();
+
+        wsManager.setRemoteUrl(remoteUrl);
+        wsManager.connect();
+    }
+
+    private void playAlertSound() {
+        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+            return;
+        }
+
+        originalRingerMode = audioManager.getRingerMode();
+        audioManager.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+
+        try {
+            mediaPlayer = MediaPlayer.create(this, R.raw.alert_sound);
+            if (mediaPlayer != null) {
+                mediaPlayer.setLooping(true);
+                mediaPlayer.start();
+
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (mediaPlayer != null) {
+                        mediaPlayer.stop();
+                        mediaPlayer.release();
+                        mediaPlayer = null;
+                    }
+                    audioManager.setRingerMode(originalRingerMode);
+                }, 120_000);
+            } else {
+                Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                ringtone = RingtoneManager.getRingtone(this, ringtoneUri);
+                if (ringtone != null) {
+                    ringtone.play();
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        if (ringtone != null && ringtone.isPlaying()) {
+                            ringtone.stop();
+                        }
+                        audioManager.setRingerMode(originalRingerMode);
+                    }, 120_000);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Erreur lors de la lecture de l'alerte: " + e.getMessage());
+            audioManager.setRingerMode(originalRingerMode);
+        }
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return START_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (wsManager != null) {
+            wsManager.disconnect();
+        }
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        if (ringtone != null && ringtone.isPlaying()) {
+            ringtone.stop();
+        }
+        audioManager.setRingerMode(originalRingerMode);
+    }
+
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
+//////////////////////////////////////////////////////////////////////////////
+package models;
+
+public class ImageModel {
+    private long id;
+    private String localPath;
+    private long timestamp;
+    private boolean favorite;
+
+    public ImageModel() {}
+
+    public ImageModel(String localPath) {
+        this.localPath = localPath;
+        this.timestamp = System.currentTimeMillis();
+        this.favorite = false;
+    }
+
+    public ImageModel(String localPath, long timestamp) {
+        this.localPath = localPath;
+        this.timestamp = timestamp;
+        this.favorite = false;
+    }
+
+    // Getters et setters
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public String getLocalPath() { return localPath; }
+    public void setLocalPath(String localPath) { this.localPath = localPath; }
+    public long getTimestamp() { return timestamp; }
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+    public boolean isFavorite() { return favorite; }
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
+}
+//////////////////////////////////////////////////////////////////////////////
+package models;
+
+public class LogModel {
+    private long id;
+    private String actionType;
+    private String description;
+    private long timestamp;
+
+    public LogModel() {}
+
+    public LogModel(String actionType, String description, long timestamp) {
+        this.actionType = actionType;
+        this.description = description;
+        this.timestamp = timestamp;
+    }
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public String getActionType() { return actionType; }
+    public void setActionType(String actionType) { this.actionType = actionType; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public long getTimestamp() { return timestamp; }
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+}
+//////////////////////////////////////////////////////////////////////////////////
+package models;
+
+public class User {
+    private long id;
+    private String username;
+    private String password;
+
+    public User() {}
+
+    public User(String username, String password) {
+        this.username = username;
+        this.password = password;
+    }
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+}
+///////////////////////////////////////////////////////////////////////////////////////
+package network;
+
+import android.content.Context;
+
+public class AppWebSocket {
+
+    private static WebSocketManager instance;
+
+    public static void init(Context context, WebSocketManager.ConnectionListener listener) {
+        instance = WebSocketManager.getInstance(context, listener);
+    }
+
+    public static WebSocketManager getInstance() {
+        if (instance == null) {
+            throw new IllegalStateException("AppWebSocket not initialized. Call init() first.");
+        }
+        return instance;
+    }
+}
+//////////////////////////////////////////////////////////////////
+package network;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.WebSocket;
+import okhttp3.WebSocketListener;
+
+public class WebSocketManager {
+
+    private static final String TAG = "WebSocketManager";
+    private static WebSocketManager instance;
+
+    private WebSocket webSocket;
+    private boolean isConnected = false;
+    private boolean isManualDisconnect = false;
+    private boolean reconnectEnabled = true;
+
+    private final OkHttpClient client;
+    private final Handler mainHandler;
+    private ConnectionListener listener;
+    private final Context context;
+
+    private String remoteUrl = "wss://animaux-securiser.onrender.com/";
+    private boolean espCamConnected = false; // Statut ESP32-CAM
+
+    public interface ConnectionListener {
+        void onConnected();
+        void onDisconnected();
+        void onImageReceived(byte[] imageData); // CHANGÉ : byte[] au lieu de String
+        void onAlertReceived(String message);
+        void onError(String error);
+        void onCommandResponse(boolean success, String message);
+        void onEspCamStatusChanged(boolean connected); // NOUVEAU
+    }
+
+    public static synchronized WebSocketManager getInstance(Context ctx, ConnectionListener l) {
+        if (instance == null) {
+            instance = new WebSocketManager(ctx.getApplicationContext(), l);
+        } else if (l != null) {
+            instance.setListener(l);
+        }
+        return instance;
+    }
+
+    public static synchronized WebSocketManager getInstance() {
+        if (instance == null)
+            throw new IllegalStateException("WebSocketManager not initialized!");
+        return instance;
+    }
+
+    private WebSocketManager(Context ctx, ConnectionListener l) {
+        this.context = ctx;
+        this.listener = l;
+        this.mainHandler = new Handler(Looper.getMainLooper());
+        this.client = new OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(0, TimeUnit.MILLISECONDS)
+                .pingInterval(30, TimeUnit.SECONDS)
+                .retryOnConnectionFailure(true)
+                .build();
+    }
+
+    public void setListener(ConnectionListener l) {
+        this.listener = l;
+    }
+
+    public ConnectionListener getListener() {
+        return listener;
+    }
+
+    public void setRemoteUrl(String url) {
+        if (url != null && !url.isEmpty()) {
+            this.remoteUrl = normalizeWsUrl(url);
+        }
+    }
+
+    private String normalizeWsUrl(String url) {
+        if (url == null || url.trim().isEmpty()) return null;
+        url = url.trim();
+        if (!url.startsWith("ws://") && !url.startsWith("wss://")) {
+            url = "wss://" + url;
+        }
+        if (!url.endsWith("/")) url += "/";
+        return url;
+    }
+
+    public void connect() {
+        if (webSocket != null && isConnected) return;
+
+        Log.d(TAG, "Connexion WebSocket → " + remoteUrl);
+        Request request = new Request.Builder().url(remoteUrl).build();
+        webSocket = client.newWebSocket(request, new WSListener());
+        isManualDisconnect = false;
+    }
+
+    public void sendCommand(JSONObject command) {
+        if (webSocket != null && isConnected) {
+            String message = command.toString();
+            webSocket.send(message);
+            Log.d(TAG, "Commande envoyée : " + message);
+        } else {
+            notifyError("WebSocket non connecté");
+        }
+    }
+
+    public void disconnect() {
+        if (webSocket != null) {
+            isManualDisconnect = true;
+            webSocket.close(1000, "Déconnexion");
+            webSocket = null;
+        }
+        if (isConnected) {
+            isConnected = false;
+            notifyDisconnected();
+        }
+    }
+
+    public boolean isConnected() {
+        return isConnected;
+    }
+
+    public boolean isEspCamConnected() {
+        return espCamConnected;
+    }
+
+    private class WSListener extends WebSocketListener {
+        @Override
+        public void onOpen(@NonNull WebSocket ws, @NonNull Response response) {
+            webSocket = ws;
+            isConnected = true;
+            notifyConnected();
+            Log.d(TAG, "✓ WebSocket connecté");
+
+            mainHandler.postDelayed(() -> {
+                try {
+                    JSONObject reg = new JSONObject();
+                    reg.put("type", "register");
+                    reg.put("device", "android");
+                    ws.send(reg.toString());
+                    Log.d(TAG, "Enregistrement envoyé");
+                } catch (JSONException e) {
+                    notifyError("Erreur d'enregistrement: " + e.getMessage());
+                }
+            }, 500);
+
+            mainHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (isConnected && webSocket != null) {
+                        try {
+                            webSocket.send("{\"type\":\"ping\"}");
+                            mainHandler.postDelayed(this, 30000);
+                        } catch (Exception e) {
+                            notifyError("Erreur ping: " + e.getMessage());
+                        }
+                    }
+                }
+            }, 30000);
+        }
+
+        @Override
+        public void onMessage(@NonNull WebSocket ws, @NonNull String text) {
+            if (ws != webSocket) return;
+            Log.d(TAG, "Message reçu : " + text);
+            try {
+                JSONObject json = new JSONObject(text);
+                String type = json.optString("type");
+
+                switch (type) {
+                    case "esp_status":
+                        espCamConnected = json.optBoolean("connected", false);
+                        if (listener != null) listener.onEspCamStatusChanged(espCamConnected);
+                        break;
+                    case "alert":
+                        String message = json.optString("message");
+                        Log.d(TAG, "Alerte reçue : " + message);
+                        if (listener != null) listener.onAlertReceived(message);
+                        break;
+                    case "command_response":
+                        boolean success = json.optBoolean("success", false);
+                        String mes = json.optString("message", "Réponse inconnue");
+                        Log.d(TAG, "Réponse: success=" + success + ", message=" + mes);
+                        if (listener != null) listener.onCommandResponse(success, mes);
+                        break;
+                    default:
+                        Log.d(TAG, "Type de message inconnu : " + type);
+                }
+            } catch (JSONException e) {
+                Log.e(TAG, "Erreur JSON", e);
+                notifyError("Message invalide: " + e.getMessage());
+            }
+        }
+
+        @Override
+        public void onMessage(@NonNull WebSocket ws, @NonNull okio.ByteString bytes) {
+            if (ws != webSocket) return;
+            byte[] imageData = bytes.toByteArray();
+            Log.d(TAG, "Image binaire reçue, taille: " + imageData.length);
+            if (listener != null) listener.onImageReceived(imageData);
+        }
+
+        @Override
+        public void onClosed(@NonNull WebSocket ws, int code, @NonNull String reason) {
+            if (ws != webSocket) return;
+            isConnected = false;
+            webSocket = null;
+            Log.d(TAG, "WebSocket fermé: " + reason);
+            if (reconnectEnabled && !isManualDisconnect) {
+                mainHandler.postDelayed(WebSocketManager.this::connect, 5000);
+            } else {
+                notifyDisconnected();
+            }
+        }
+
+        @Override
+        public void onFailure(@NonNull WebSocket ws, @NonNull Throwable t, @Nullable Response r) {
+            if (ws != webSocket) return;
+            isConnected = false;
+            webSocket = null;
+            String msg = "Erreur WebSocket: " + t.getMessage();
+            Log.e(TAG, msg, t);
+            notifyError(msg);
+            if (reconnectEnabled && !isManualDisconnect) {
+                mainHandler.postDelayed(WebSocketManager.this::connect, 5000);
+            }
+        }
+    }
+
+    private void notifyConnected() {
+        if (listener != null) mainHandler.post(listener::onConnected);
+    }
+
+    private void notifyDisconnected() {
+        if (listener != null) mainHandler.post(listener::onDisconnected);
+    }
+
+    private void notifyError(String e) {
+        if (listener != null) mainHandler.post(() -> listener.onError(e));
+    }
+}
+///////////////////////////////////////////////////////////////////////
+package utils;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.DatabaseUtils;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import models.ImageModel;
+import models.LogModel;
+
+public class DatabaseHelper extends SQLiteOpenHelper {
+    private static final String TAG = "DatabaseHelper";
+    private static final String DATABASE_NAME = "FarmIntelligentDB.db";
+    private static final int DATABASE_VERSION = 5; // Version incrémentée
+
+    private static final String TABLE_LOGS = "logs";
+    private static final String TABLE_IMAGES = "images";
+    private static final String TABLE_USERS = "users";
+
+    private static final String KEY_ID = "id";
+
+    // Logs
+    private static final String KEY_ACTION_TYPE = "action_type";
+    private static final String KEY_DESCRIPTION = "description";
+    private static final String KEY_TIMESTAMP = "timestamp";
+
+    // Images - CHANGÉ : stockage binaire
+    private static final String KEY_IMAGE_DATA = "image_data"; // BLOB
+    private static final String KEY_FAVORITE = "favorite";
+    private static final String KEY_IMG_TS = "timestamp";
+
+    // Users
+    private static final String KEY_USERNAME = "username";
+    private static final String KEY_PASSWORD = "password";
+
+    public DatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + TABLE_LOGS + " (" +
+                KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                KEY_ACTION_TYPE + " TEXT, " +
+                KEY_DESCRIPTION + " TEXT, " +
+                KEY_TIMESTAMP + " INTEGER)");
+
+        // Table images avec stockage BLOB
+        db.execSQL("CREATE TABLE " + TABLE_IMAGES + " (" +
+                KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                KEY_IMAGE_DATA + " BLOB, " +
+                KEY_FAVORITE + " INTEGER DEFAULT 0, " +
+                KEY_IMG_TS + " INTEGER DEFAULT 0)");
+
+        db.execSQL("CREATE TABLE " + TABLE_USERS + " (" +
+                KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                KEY_USERNAME + " TEXT UNIQUE, " +
+                KEY_PASSWORD + " TEXT)");
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        Log.i(TAG, "Upgrading DB from " + oldVersion + " to " + newVersion);
+
+        if (oldVersion < 5) {
+            // Recréer la table images avec BLOB
+            db.execSQL("DROP TABLE IF EXISTS " + TABLE_IMAGES);
+            db.execSQL("CREATE TABLE " + TABLE_IMAGES + " (" +
+                    KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    KEY_IMAGE_DATA + " BLOB, " +
+                    KEY_FAVORITE + " INTEGER DEFAULT 0, " +
+                    KEY_IMG_TS + " INTEGER DEFAULT 0)");
+        }
+    }
+
+    // ----- Users -----
+    public int getUserCount() {
+        try (SQLiteDatabase db = getReadableDatabase()) {
+            return (int) DatabaseUtils.queryNumEntries(db, TABLE_USERS);
+        } catch (Exception e) {
+            Log.e(TAG, "getUserCount error", e);
+            return 0;
+        }
+    }
+
+    public boolean checkUserCredentials(String username, String password) {
+        try (SQLiteDatabase db = getReadableDatabase();
+             Cursor cursor = db.query(TABLE_USERS, new String[]{KEY_USERNAME},
+                     KEY_USERNAME + "=? AND " + KEY_PASSWORD + "=?",
+                     new String[]{username, password}, null, null, null)) {
+            return cursor != null && cursor.getCount() > 0;
+        } catch (Exception e) {
+            Log.e(TAG, "checkUserCredentials error", e);
+            return false;
+        }
+    }
+
+    public boolean checkUserExists(String username) {
+        try (SQLiteDatabase db = getReadableDatabase();
+             Cursor cursor = db.query(TABLE_USERS, new String[]{KEY_USERNAME},
+                     KEY_USERNAME + "=?",
+                     new String[]{username}, null, null, null)) {
+            return cursor != null && cursor.getCount() > 0;
+        } catch (Exception e) {
+            Log.e(TAG, "checkUserExists error", e);
+            return false;
+        }
+    }
+
+    public String getPasswordForUser(String username) {
+        try (SQLiteDatabase db = getReadableDatabase();
+             Cursor cursor = db.query(TABLE_USERS, new String[]{KEY_PASSWORD},
+                     KEY_USERNAME + "=?",
+                     new String[]{username}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                return cursor.getString(cursor.getColumnIndexOrThrow(KEY_PASSWORD));
+            }
+            return null;
+        } catch (Exception e) {
+            Log.e(TAG, "getPasswordForUser error", e);
+            return null;
+        }
+    }
+
+    public long insertUser(String username, String password) {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            ContentValues values = new ContentValues();
+            values.put(KEY_USERNAME, username);
+            values.put(KEY_PASSWORD, password);
+            return db.insert(TABLE_USERS, null, values);
+        } catch (Exception e) {
+            Log.e(TAG, "insertUser error", e);
+            return -1;
+        }
+    }
+
+    // ----- Logs -----
+    public long addLog(LogModel log) {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            ContentValues values = new ContentValues();
+            values.put(KEY_ACTION_TYPE, log.getActionType());
+            values.put(KEY_DESCRIPTION, log.getDescription());
+            values.put(KEY_TIMESTAMP, log.getTimestamp());
+            long id = db.insert(TABLE_LOGS, null, values);
+            Log.d(TAG, "Log inserted with ID: " + id);
+            return id;
+        } catch (Exception e) {
+            Log.e(TAG, "addLog error", e);
+            return -1;
+        }
+    }
+
+    public List<LogModel> getAllLogs() {
+        List<LogModel> logs = new ArrayList<>();
+        try (SQLiteDatabase db = getReadableDatabase();
+             Cursor cursor = db.query(TABLE_LOGS,
+                     new String[]{KEY_ID, KEY_ACTION_TYPE, KEY_DESCRIPTION, KEY_TIMESTAMP},
+                     null, null, null, null, KEY_TIMESTAMP + " DESC")) {
+            if (cursor != null) {
+                while (cursor.moveToNext()) {
+                    LogModel log = new LogModel();
+                    log.setId(cursor.getLong(cursor.getColumnIndexOrThrow(KEY_ID)));
+                    log.setActionType(cursor.getString(cursor.getColumnIndexOrThrow(KEY_ACTION_TYPE)));
+                    log.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(KEY_DESCRIPTION)));
+                    log.setTimestamp(cursor.getLong(cursor.getColumnIndexOrThrow(KEY_TIMESTAMP)));
+                    logs.add(log);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "getAllLogs error", e);
+        }
+        return logs;
+    }
+
+    public void deleteLog(long id) {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            db.delete(TABLE_LOGS, KEY_ID + "=?", new String[]{String.valueOf(id)});
+            Log.d(TAG, "Log deleted with ID: " + id);
+        } catch (Exception e) {
+            Log.e(TAG, "deleteLog error", e);
+        }
+    }
+
+    public void deleteAllLogs() {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            db.delete(TABLE_LOGS, null, null);
+            Log.d(TAG, "All logs deleted");
+        } catch (Exception e) {
+            Log.e(TAG, "deleteAllLogs error", e);
+        }
+    }
+
+    // ----- Images (BINAIRE) -----
+    public long addImageBinary(byte[] imageData) {
+        Log.d(TAG, "Début de addImageBinary, taille : " + (imageData != null ? imageData.length : "null"));
+        if (imageData == null || imageData.length == 0) {
+            Log.e(TAG, "addImageBinary error: imageData is null or empty");
+            return -1;
+        }
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            ContentValues values = new ContentValues();
+            values.put(KEY_IMAGE_DATA, imageData);
+            values.put(KEY_FAVORITE, 0);
+            values.put(KEY_IMG_TS, System.currentTimeMillis());
+            long id = db.insert(TABLE_IMAGES, null, values);
+            Log.d(TAG, "Image insérée avec ID: " + id);
+            return id;
+        } catch (Exception e) {
+            Log.e(TAG, "addImageBinary error : " + e.getMessage(), e);
+            return -1;
+        }
+    }
+
+    public byte[] getImageBinary(long id) {
+        try (SQLiteDatabase db = getReadableDatabase();
+             Cursor cursor = db.query(TABLE_IMAGES,
+                     new String[]{KEY_IMAGE_DATA},
+                     KEY_ID + "=?",
+                     new String[]{String.valueOf(id)}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                return cursor.getBlob(cursor.getColumnIndexOrThrow(KEY_IMAGE_DATA));
+            }
+            return null;
+        } catch (Exception e) {
+            Log.e(TAG, "getImageBinary error", e);
+            return null;
+        }
+    }
+
+    public List<ImageModel> getAllImages() {
+        List<ImageModel> images = new ArrayList<>();
+        try (SQLiteDatabase db = getReadableDatabase();
+             Cursor cursor = db.query(TABLE_IMAGES,
+                     new String[]{KEY_ID, KEY_FAVORITE, KEY_IMG_TS},
+                     null, null, null, null, KEY_ID + " DESC", "20")) {
+            if (cursor != null) {
+                while (cursor.moveToNext()) {
+                    ImageModel image = new ImageModel();
+                    long id = cursor.getLong(cursor.getColumnIndexOrThrow(KEY_ID));
+                    image.setId(id);
+                    image.setLocalPath(String.valueOf(id)); // Utilise l'ID comme "path"
+                    image.setFavorite(cursor.getInt(cursor.getColumnIndexOrThrow(KEY_FAVORITE)) == 1);
+                    image.setTimestamp(cursor.getLong(cursor.getColumnIndexOrThrow(KEY_IMG_TS)));
+                    images.add(image);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "getAllImages error : " + e.getMessage(), e);
+        }
+        Log.d(TAG, "Images chargées : " + images.size());
+        return images;
+    }
+
+    public int deleteImageById(long id) {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            return db.delete(TABLE_IMAGES, KEY_ID + "=?", new String[]{String.valueOf(id)});
+        } catch (Exception e) {
+            Log.e(TAG, "deleteImageById error", e);
+            return 0;
+        }
+    }
+
+    public int updateImageFavorite(long id, boolean favorite) {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            ContentValues values = new ContentValues();
+            values.put(KEY_FAVORITE, favorite ? 1 : 0);
+            return db.update(TABLE_IMAGES, values, KEY_ID + "=?", new String[]{String.valueOf(id)});
+        } catch (Exception e) {
+            Log.e(TAG, "updateImageFavorite error", e);
+            return 0;
+        }
+    }
+
+    public int clearAllImages() {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            return db.delete(TABLE_IMAGES, null, null);
+        } catch (Exception e) {
+            Log.e(TAG, "clearAllImages error", e);
+            return 0;
+        }
+    }
+
+    public void clearInvalidImages() {
+        try (SQLiteDatabase db = getWritableDatabase()) {
+            db.delete(TABLE_IMAGES, KEY_IMAGE_DATA + " IS NULL", null);
+            Log.d(TAG, "Images invalides supprimées");
+        } catch (Exception e) {
+            Log.e(TAG, "clearInvalidImages error : " + e.getMessage(), e);
+        }
+    }
+
+    public int getImageCount() {
+        try (SQLiteDatabase db = getReadableDatabase()) {
+            return (int) DatabaseUtils.queryNumEntries(db, TABLE_IMAGES);
+        } catch (Exception e) {
+            Log.e(TAG, "getImageCount error", e);
+            return 0;
+        }
+    }
+
+    public long getDatabaseSize() {
+        try (SQLiteDatabase db = getReadableDatabase()) {
+            return new java.io.File(db.getPath()).length();
+        } catch (Exception e) {
+            Log.e(TAG, "getDatabaseSize error", e);
+            return 0;
+        }
+    }
+}
+///////////////////////////////////////////////////////////////////////////////
+package utils;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
+
+public class ImageProcessor {
+
+    public Bitmap adjustBrightness(Bitmap bitmap, float brightness) {
+        if (bitmap == null) return null;
+
+        Bitmap adjustedBitmap = Bitmap.createBitmap(
+                bitmap.getWidth(), bitmap.getHeight(), bitmap.getConfig());
+
+        Canvas canvas = new Canvas(adjustedBitmap);
+        Paint paint = new Paint();
+
+        ColorMatrix colorMatrix = new ColorMatrix();
+
+        // Ajuster la luminosité (-100 à +100)
+        float translatedBrightness = brightness * 50; // Convertir en plage -50 à +50
+        colorMatrix.set(new float[] {
+                1, 0, 0, 0, translatedBrightness,
+                0, 1, 0, 0, translatedBrightness,
+                0, 0, 1, 0, translatedBrightness,
+                0, 0, 0, 1, 0
+        });
+
+        paint.setColorFilter(new ColorMatrixColorFilter(colorMatrix));
+        canvas.drawBitmap(bitmap, 0, 0, paint);
+
+        return adjustedBitmap;
+    }
+
+    public Bitmap adjustContrast(Bitmap bitmap, float contrast) {
+        if (bitmap == null) return null;
+
+        Bitmap adjustedBitmap = Bitmap.createBitmap(
+                bitmap.getWidth(), bitmap.getHeight(), bitmap.getConfig());
+
+        Canvas canvas = new Canvas(adjustedBitmap);
+        Paint paint = new Paint();
+
+        ColorMatrix colorMatrix = new ColorMatrix();
+
+        // Ajuster le contraste
+        float translatedContrast = contrast + 1f;
+        float offset = (1f - translatedContrast) / 2f * 255f;
+
+        colorMatrix.set(new float[] {
+                translatedContrast, 0, 0, 0, offset,
+                0, translatedContrast, 0, 0, offset,
+                0, 0, translatedContrast, 0, offset,
+                0, 0, 0, 1, 0
+        });
+
+        paint.setColorFilter(new ColorMatrixColorFilter(colorMatrix));
+        canvas.drawBitmap(bitmap, 0, 0, paint);
+
+        return adjustedBitmap;
+    }
+
+    public Bitmap cropToSquare(Bitmap bitmap) {
+        if (bitmap == null) return null;
+
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int size = Math.min(width, height);
+
+        int x = (width - size) / 2;
+        int y = (height - size) / 2;
+
+        return Bitmap.createBitmap(bitmap, x, y, size, size);
+    }
+
+    public Bitmap resizeBitmap(Bitmap bitmap, int maxWidth, int maxHeight) {
+        if (bitmap == null) return null;
+
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+
+        float bitmapRatio = (float) width / (float) height;
+
+        if (bitmapRatio > 1) {
+            width = maxWidth;
+            height = (int) (width / bitmapRatio);
+        } else {
+            height = maxHeight;
+            width = (int) (height * bitmapRatio);
+        }
+
+        return Bitmap.createScaledBitmap(bitmap, width, height, true);
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////////////
+package utils;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public class PreferenceManager {
+
+    private static final String PREF_NAME = "AppPrefs";
+
+    private static final String KEY_DARK_THEME = "is_dark_theme";
+    private static final String KEY_AUTO_SAVE = "auto_save_enabled";
+    private static final String KEY_FACEBOOK_SHARING = "facebook_sharing_enabled";
+    private static final String KEY_WHATSAPP_SHARING = "whatsapp_sharing_enabled";
+    private static final String KEY_SERVER_URL = "server_url";
+
+    private static final String KEY_LOGGED_IN = "is_logged_in";
+    private static final String KEY_SAVED_USERNAME = "saved_username";
+    private static final String KEY_SAVED_PASSWORD = "saved_password";
+    private static final String KEY_CURRENT_USERNAME = "current_username";
+
+    private final SharedPreferences prefs;
+
+    public PreferenceManager(Context context) {
+        prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+    }
+
+    // Thème
+    public void setDarkTheme(boolean isDark) {
+        prefs.edit().putBoolean(KEY_DARK_THEME, isDark).apply();
+    }
+    public boolean isDarkTheme() {
+        return prefs.getBoolean(KEY_DARK_THEME, false);
+    }
+
+    // Auto-save
+    public void setAutoSaveEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_AUTO_SAVE, enabled).apply();
+    }
+    public boolean isAutoSaveEnabled() {
+        return prefs.getBoolean(KEY_AUTO_SAVE, true);
+    }
+
+    // Partage
+    public void setFacebookSharingEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_FACEBOOK_SHARING, enabled).apply();
+    }
+    public boolean isFacebookSharingEnabled() {
+        return prefs.getBoolean(KEY_FACEBOOK_SHARING, true);
+    }
+
+    public void setWhatsappSharingEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_WHATSAPP_SHARING, enabled).apply();
+    }
+    public boolean isWhatsappSharingEnabled() {
+        return prefs.getBoolean(KEY_WHATSAPP_SHARING, true);
+    }
+
+    // URL serveur
+    public void setServerUrl(String url) {
+        prefs.edit().putString(KEY_SERVER_URL, url).apply();
+    }
+    public String getServerUrl() {
+        return prefs.getString(KEY_SERVER_URL, "wss://animaux-securiser.onrender.com/");
+    }
+
+    // Login
+    public void setLoggedIn(boolean loggedIn) {
+        prefs.edit().putBoolean(KEY_LOGGED_IN, loggedIn).apply();
+    }
+    public boolean isLoggedIn() {
+        return prefs.getBoolean(KEY_LOGGED_IN, false);
+    }
+
+    public void saveCredentials(String username, String password) {
+        prefs.edit()
+                .putString(KEY_SAVED_USERNAME, username)
+                .putString(KEY_SAVED_PASSWORD, password)
+                .apply();
+    }
+
+    public String getSavedUsername() {
+        return prefs.getString(KEY_SAVED_USERNAME, "");
+    }
+
+    public String getSavedPassword() {
+        return prefs.getString(KEY_SAVED_PASSWORD, "");
+    }
+
+    public void clearSavedCredentials() {
+        prefs.edit()
+                .remove(KEY_SAVED_USERNAME)
+                .remove(KEY_SAVED_PASSWORD)
+                .remove(KEY_LOGGED_IN)
+                .apply();
+    }
+
+    public void saveCurrentUsername(String username) {
+        prefs.edit().putString(KEY_CURRENT_USERNAME, username).apply();
+    }
+    public String getCurrentUsername() {
+        return prefs.getString(KEY_CURRENT_USERNAME, "");
+    }
+    public void clearCurrentUsername() {
+        prefs.edit().remove(KEY_CURRENT_USERNAME).apply();
+    }
+}
+//////////////////////////////////////////////////////////////////////////////
+package utils;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.util.Log;
+import android.widget.Toast;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+public class SharingManager {
+    private Context context;
+    private PreferenceManager prefManager;
+    private static final String TAG = "SharingManager";
+
+    public SharingManager(Context context) {
+        this.context = context;
+        this.prefManager = new PreferenceManager(context);
+    }
+
+    private Uri saveBitmapToTempFile(Bitmap bitmap) throws IOException {
+        File cachePath = new File(context.getCacheDir(), "shared_images");
+        if (!cachePath.exists()) {
+            cachePath.mkdirs();
+        }
+        File imageFile = new File(cachePath, "shared_temp_" + System.currentTimeMillis() + ".jpg");
+
+        try (OutputStream os = new FileOutputStream(imageFile)) {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, os);
+        }
+
+        return FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", imageFile);
+    }
+
+    public void shareImage(Bitmap bitmap) {
+        try {
+            Uri imageUri = saveBitmapToTempFile(bitmap);
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
+            shareIntent.setType("image/*");
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            Intent chooserIntent = Intent.createChooser(shareIntent, "Partager l'image via");
+            context.startActivity(chooserIntent);
+
+        } catch (Exception e) {
+            Toast.makeText(context, "Erreur lors du partage : " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.e(TAG, "Erreur lors du partage générique : ", e);
+        }
+    }
+
+    public void shareToWhatsApp(Bitmap bitmap) {
+        if (!prefManager.isWhatsappSharingEnabled()) {
+            Toast.makeText(context, "Partage WhatsApp désactivé dans les paramètres", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            Uri imageUri = saveBitmapToTempFile(bitmap);
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setPackage("com.whatsapp");
+            shareIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
+            shareIntent.setType("image/*");
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            context.startActivity(shareIntent);
+
+        } catch (Exception e) {
+            Toast.makeText(context, "WhatsApp non installé ou erreur de partage", Toast.LENGTH_SHORT).show();
+            Log.e(TAG, "Erreur lors du partage WhatsApp : ", e);
+        }
+    }
+
+    public void shareToFacebook(Bitmap bitmap) {
+        if (!prefManager.isFacebookSharingEnabled()) {
+            Toast.makeText(context, "Partage Facebook désactivé dans les paramètres", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            Uri imageUri = saveBitmapToTempFile(bitmap);
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setPackage("com.facebook.katana");
+            shareIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
+            shareIntent.setType("image/*");
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            context.startActivity(shareIntent);
+
+        } catch (Exception e) {
+            Toast.makeText(context, "Facebook non installé ou erreur de partage", Toast.LENGTH_SHORT).show();
+            Log.e(TAG, "Erreur lors du partage Facebook : ", e);
+        }
+    }
+}
+///////////////////////////////////////////////////////////////////////////////////////
+package utils;
+
+import android.app.Activity;
+import android.content.Context;
+
+import androidx.appcompat.app.AppCompatDelegate;
+
+import com.example.farm_intelligent.R;
+
+public class ThemeManager {
+
+    private final Context context;
+    private final PreferenceManager preferenceManager;
+
+    public ThemeManager(Context context) {
+        if (!(context instanceof Activity)) {
+            throw new IllegalArgumentException("ThemeManager requires an Activity context");
+        }
+        this.context = context;
+        this.preferenceManager = new PreferenceManager(context);
+    }
+
+    public void applyTheme() {
+        // Appliquer Theme.ImageReceiver, le mode sombre est géré par res/values-night
+        context.setTheme(R.style.Theme_ImageReceiver);
+        // Forcer le mode sombre si nécessaire
+        if (preferenceManager.isDarkTheme()) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        }
+    }
+
+    public void toggleTheme() {
+        boolean currentTheme = preferenceManager.isDarkTheme();
+        preferenceManager.setDarkTheme(!currentTheme);
+        if (context instanceof Activity) {
+            ((Activity) context).recreate();
+        }
+    }
+
+    public boolean isDarkTheme() {
+        return preferenceManager.isDarkTheme();
+    }
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="@color/md_theme_light_surface">
+
+    <ImageView
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_alert"
+        android:contentDescription="Alerte"
+        app:tint="@color/md_theme_light_error"
+        android:layout_marginBottom="24dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ALERTE DÉTECTÉE"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/md_theme_light_error"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/tv_alert_message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Intrusion détectée!"
+        android:textSize="18sp"
+        android:textColor="?attr/colorOnSurface"
+        android:gravity="center"
+        android:layout_marginBottom="32dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_stop_alert"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Arrêter l'alerte"
+        android:textSize="16sp"
+        app:cornerRadius="8dp"
+        app:backgroundTint="@color/md_theme_light_error"
+        android:layout_marginBottom="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_continue"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Continuer"
+        android:textSize="16sp"
+        app:cornerRadius="8dp" />
+
+</LinearLayout>
+///////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#140A57"
+    android:padding="16dp"
+    android:descendantFocusability="beforeDescendants"
+    tools:context=".CommandActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/md_theme_dark_onPrimary"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+        app:title="Paramètres de Commande" />
+
+    <!-- Status Indicator -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Statut:"
+            android:textSize="14sp"
+            android:textColor="#FFFFFF"
+            android:layout_marginEnd="8dp" />
+
+        <View
+            android:id="@+id/tv_status_indicator"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:background="@drawable/status_indicator_circle"
+            android:contentDescription="Indicateur de statut" />
+    </LinearLayout>
+
+    <!-- Mode Label -->
+    <TextView
+        android:id="@+id/tv_mode_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Mode: Distant (Serveur)"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#BB86FC"
+        android:layout_marginTop="8dp"
+        android:padding="8dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:descendantFocusability="blocksDescendants">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:descendantFocusability="afterDescendants">
+
+            <!-- SECTION 1: Configuration Réseau -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Configuration Réseau"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:layout_marginBottom="12dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/til_network_ssid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="SSID du réseau"
+                app:hintEnabled="true"
+                style="@style/Widget.Material3.TextInputLayout.FilledBox">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_network_ssid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:enabled="true"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:imeOptions="actionNext"
+                    android:inputType="text"
+                    android:minHeight="48dp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/til_network_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Mot de passe"
+                android:layout_marginTop="12dp"
+                app:hintEnabled="true"
+                app:endIconMode="password_toggle"
+                style="@style/Widget.Material3.TextInputLayout.FilledBox">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_network_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:enabled="true"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:minHeight="48dp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_send_network"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Envoyer la configuration réseau"
+                android:textSize="16sp"
+                android:textColor="#FFFFFF"
+                android:layout_marginTop="16dp"
+                android:contentDescription="Bouton envoyer configuration réseau"
+                app:cornerRadius="8dp"
+                app:backgroundTint="#6200EE" />
+
+            <!-- SECTION 2: Configuration Sécurité -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Configuration Sécurité"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="12dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="16dp"
+                android:padding="8dp"
+                android:minHeight="48dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@android:drawable/ic_dialog_alert"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="Icône sécurité" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer la sécurisation"
+                        android:textSize="16sp"
+                        android:textColor="@color/white"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer les capteurs de sécurité"
+                        android:textSize="12sp"
+                        android:textColor="@color/white"
+                        android:alpha="0.7" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/sw_security_enable"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:contentDescription="@string/switch_activer_s_curit" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp"
+                android:padding="8dp"
+                android:minHeight="48dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@android:drawable/ic_dialog_alert"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="Icône alerte" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Désactiver la sécurisation"
+                        android:textSize="16sp"
+                        android:textColor="@color/white"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/d_sactiver_les_capteurs_de_s_curit"
+                        android:textSize="12sp"
+                        android:textColor="@color/white"
+                        android:alpha="0.7" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/sw_security_disable"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:contentDescription="@string/switch_d_sactiver_s_curit" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_send_security"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="@string/envoyer_la_configuration_s_curit"
+                android:textSize="16sp"
+                android:textColor="#FFFFFF"
+                android:layout_marginTop="16dp"
+                android:contentDescription="Bouton envoyer configuration sécurité"
+                app:cornerRadius="8dp"
+                app:backgroundTint="#6200EE" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>
+////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".DashboardActivity"
+    android:orientation="vertical"
+    tools:openDrawer="start">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/main2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/log_alert_background">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:theme="@style/ThemeOverlay.AppCompat.Light">
+
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar"
+                app:title="FERME INTELLIGENT"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorPrimary"
+                app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp">
+
+                <!-- Statut serveur distant -->
+                <LinearLayout
+                    android:id="@+id/layout_server_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="8dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_server"
+                        android:contentDescription="@string/server_status" />
+
+                    <TextView
+                        android:id="@+id/tv_server_status"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/server_disconnected"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnBackground"
+                        android:layout_marginStart="12dp" />
+
+                    <View
+                        android:id="@+id/server_status_indicator"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/status_indicator_circle" />
+                </LinearLayout>
+
+                <!-- Statut ESP32-CAM -->
+                <LinearLayout
+                    android:id="@+id/layout_esp_cam_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="8dp"
+                    app:layout_constraintTop_toBottomOf="@id/layout_server_status"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_device"
+                        android:contentDescription="ESP32-CAM Status" />
+
+                    <TextView
+                        android:id="@+id/tv_esp_cam_status"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="ESP32: Déconnecté"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnBackground"
+                        android:layout_marginStart="12dp" />
+
+                    <View
+                        android:id="@+id/esp_cam_status_indicator"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/status_indicator_circle" />
+                </LinearLayout>
+
+                <!-- Liste d'images -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_images"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:padding="8dp"
+                    android:clipToPadding="false"
+                    app:layout_constraintTop_toBottomOf="@id/layout_esp_cam_status"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <!-- Layout vide -->
+                <LinearLayout
+                    android:id="@+id/layout_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:visibility="gone"
+                    app:layout_constraintTop_toBottomOf="@id/layout_esp_cam_status"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <ImageView
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:src="@drawable/ic_image_placeholder"
+                        android:alpha="0.5"
+                        android:layout_marginBottom="16dp"
+                        android:contentDescription="@string/aucune_image" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/no_images"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:alpha="0.7"
+                        android:textColor="?attr/colorOnBackground" />
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/nav_view"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:headerLayout="@layout/nav_header_main"
+        app:menu="@menu/dashboard_menu" />
+
+</androidx.drawerlayout.widget.DrawerLayout>
+//////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:id="@+id/main"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".GalleryActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/button_background"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_gallery"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#140A57"
+        android:padding="8dp"
+        android:clipToPadding="false" />
+</LinearLayout>
+/////////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".HistoryActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/button_background"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#140A57"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/btn_clear_history"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_weight="1"
+            android:text="@string/clear_history"
+            android:textColor="@android:color/white"
+            android:backgroundTint="@color/md_theme_dark_primaryContainer"
+            style="@style/Widget.AppCompat.Button.Colored" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_history"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#140A57"
+        android:padding="8dp"
+        android:clipToPadding="false" />
+</LinearLayout>
+//////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main3"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_theme_light_surface">
+
+    <!-- Toolbar -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_height="?attr/actionBarSize"
+        android:layout_width="match_parent"
+        android:background="@color/button_background"
+        app:title="Éditeur d'image"
+        app:titleTextColor="@android:color/white"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+    <!-- Image Preview -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#140A57">
+
+        <ImageView
+            android:id="@+id/iv_preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Aperçu de l'image" />
+    </FrameLayout>
+
+    <!-- Contrôles -->
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:background="@color/button_background">
+
+        <!-- Luminosité -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_brightness"
+                android:layout_marginEnd="12dp"
+                app:tint="@android:color/black" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Luminosité"
+                android:textColor="@android:color/black"
+                android:minWidth="80dp" />
+
+            <SeekBar
+                android:id="@+id/sb_brightness"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="200"
+                android:progress="100" />
+        </LinearLayout>
+
+        <!-- Boutons d'action -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_horizontal"
+            android:weightSum="4">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_crop"
+                style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:backgroundTint="@android:color/white"
+                android:text=""
+                app:cornerRadius="28dp"
+                app:icon="@drawable/ic_crop"
+                app:iconTint="@android:color/black"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_delete"
+                style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:backgroundTint="@android:color/white"
+                android:text=""
+                app:cornerRadius="28dp"
+                app:icon="@drawable/ic_delete"
+                app:iconTint="@android:color/black"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_share"
+                style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:backgroundTint="@android:color/white"
+                android:text=""
+                app:cornerRadius="28dp"
+                app:icon="@drawable/ic_share"
+                app:iconTint="@android:color/black"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save"
+                style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:backgroundTint="@android:color/white"
+                android:text=""
+                app:cornerRadius="28dp"
+                app:icon="@drawable/ic_save"
+                app:iconTint="@android:color/black"
+                tools:ignore="SpeakableTextPresentCheck" />
+
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
+////////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main4"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center"
+    android:background="@color/md_theme_light_onPrimaryContainer">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:layout_width="138dp"
+        android:layout_height="136dp"
+        android:layout_marginBottom="32dp"
+        android:contentDescription="@string/logo_de_l_application"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ferme"
+        app:shapeAppearanceOverlay="@style/CircleImageView" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/connexion"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnPrimary"
+        android:layout_marginBottom="8dp" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="8dp"
+        android:layout_marginBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:hint="@string/nom_d_utilisateur"
+                app:startIconDrawable="@drawable/ic_person">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_username"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:hint="@string/mot_de_passe"
+                app:startIconDrawable="@drawable/ic_lock"
+                app:passwordToggleEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textPassword"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <CheckBox
+                android:id="@+id/cb_remember_me"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/se_souvenir_de_moi"
+                android:layout_marginBottom="12dp" />
+
+            <TextView
+                android:id="@+id/tv_forgot_password"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="48dp"
+                android:text="@string/mot_de_passe_oubli"
+                android:textColor="#33691E"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_login"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="@string/se_connecter"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="8dp" />
+
+            <TextView
+                android:id="@+id/tv_create_new_account"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:text="@string/cr_er_un_nouveau_compte"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</LinearLayout>
+////////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_theme_light_onPrimaryContainer"
+    tools:context=".MainActivity">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/imageView"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:src="@drawable/ferme"
+        android:scaleType="centerCrop"
+        android:contentDescription="@string/logo_de_l_appli"
+        app:shapeAppearanceOverlay="@style/CircleImageView"
+        app:layout_constraintBottom_toTopOf="@+id/progressBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:text="@string/ferme_d_animaux"
+        android:textColor="@color/white"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.497"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageView" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView"
+        app:layout_constraintVertical_bias="0.292"
+        app:tint="@color/white" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+//////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/md_theme_light_onPrimaryContainer">
+
+    <LinearLayout
+        android:id="@+id/main4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:gravity="center"
+        android:focusable="true"
+        android:focusableInTouchMode="true">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_width="151dp"
+            android:layout_height="151dp"
+            android:layout_marginBottom="32dp"
+            android:contentDescription="@string/logo_de_l_app"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ferme"
+            app:shapeAppearanceOverlay="@style/CircleImageView" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/inscription"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnPrimary"
+            android:layout_marginBottom="16dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="8dp"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_username"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:hint="@string/nom_d_user"
+                    app:startIconDrawable="@drawable/ic_person"
+                    app:endIconMode="none"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_username"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:hint="@string/mot_de_pass"
+                    app:startIconDrawable="@drawable/ic_lock"
+                    app:endIconMode="password_toggle"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPassword"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_confirm_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:hint="@string/confirmer_mot_de_pass"
+                    app:startIconDrawable="@drawable/ic_lock"
+                    app:endIconMode="password_toggle"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_confirm_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPassword"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
+                        android:imeOptions="actionDone" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_register"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="@string/s_inscrire"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:contentDescription="@string/bouton_creer_compte"
+                    app:cornerRadius="8dp" />
+
+                <TextView
+                    android:id="@+id/tv_login"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/j_ai_un_compte_se_connecter"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:minHeight="48dp"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/lien_se_connecter" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>
+////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main4"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#140A57"
+    android:fillViewport="true"
+    android:padding="16dp"
+    tools:context=".SettingsActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Toolbar -->
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/button_background"
+            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+            app:title="@string/menu_settings" />
+
+        <!-- Appearance Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/apparence"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/log_alert_background"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_brightness"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="@string/icone_luminosite" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_sombre"
+                    android:textSize="16sp" />
+
+                <Switch
+                    android:id="@+id/sw_theme_mode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:contentDescription="@string/switch_theme_sombre"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Auto Save Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sauvegarde_automatique"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/log_alert_background"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_save"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="@string/icone_sauvegarde" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/sauvegarde_auto"
+                    android:textSize="16sp" />
+
+                <Switch
+                    android:id="@+id/sw_auto_save"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:contentDescription="@string/switch_sauvegarde_auto"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Sharing Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/partage"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/log_alert_background"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Facebook -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_facebook"
+                        android:layout_marginEnd="16dp"
+                        android:contentDescription="@string/icone_facebook" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/partager_facebook"
+                        android:textSize="16sp" />
+
+                    <Switch
+                        android:id="@+id/sw_facebook_sharing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="48dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/switch_partage_facebook"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+                </LinearLayout>
+
+                <!-- Whatsapp -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="16dp"
+                    android:minHeight="48dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_whatsapp"
+                        android:layout_marginEnd="16dp"
+                        android:contentDescription="@string/icone_whatsapp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/partager_whatsapp"
+                        android:textSize="16sp" />
+
+                    <Switch
+                        android:id="@+id/sw_whatsapp_sharing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="48dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/switch_partage_whatsapp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Storage Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/stockage"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/log_alert_background"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tv_storage_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Images: 0\nTaille: 0 MB"
+                    android:textSize="16sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_clear_storage"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/vider_stockage"
+                    android:textColor="@android:color/white"
+                    android:contentDescription="@string/bouton_vider_stockage"
+                    app:backgroundTint="@color/button_background" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Server Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/serveur"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorPrimary"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_server_url"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/server_url_hint"
+                    app:startIconDrawable="@drawable/ic_server"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_server_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textUri"
+                        android:minHeight="48dp"
+                        android:textColor="?attr/colorOnSurface" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_save_settings"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/sauvegarder"
+            android:textSize="16sp"
+            android:textColor="@android:color/white"
+            android:contentDescription="@string/bouton_sauvegarder_parametres"
+            app:cornerRadius="8dp"
+            app:backgroundTint="@color/button_background"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+</ScrollView>
+
+///////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    android:background="?attr/colorSurface"> <!-- Utilise la couleur de fond du thème -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Paramètres de Sécurité"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="24dp"
+            android:textColor="?attr/colorOnSurface" /> <!-- Utilise la couleur de texte du thème -->
+
+        <!-- Le reste des champs de saisie -->
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nom du réseau Wi-Fi (SSID)"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_wifi_ssid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Mot de passe Wi-Fi"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            android:layout_marginTop="16dp"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_wifi_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPassword"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Numéro de téléphone GSM (ex: +261...)"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            android:layout_marginTop="16dp"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_gsm_number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Heure de début de la sécurité (0-23)"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            android:layout_marginTop="16dp"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_start_hour"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="2"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Heure de fin de la sécurité (0-23)"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            android:layout_marginTop="16dp"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_end_hour"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="2"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>
+///////////////////////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="200dp"
+    android:background="@color/md_theme_light_onPrimaryContainer"
+    android:gravity="bottom|center_horizontal"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:theme="@style/ThemeOverlay.AppCompat.Dark">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/iv_nav_header_logo"
+        android:layout_width="128dp"
+        android:layout_height="120dp"
+        android:layout_marginBottom="8dp"
+        android:contentDescription="Logo de l'application"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ferme"
+        app:shapeAppearanceOverlay="@style/CircleImageView" />
+
+    <TextView
+        android:id="@+id/tv_nav_header_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FERME D'ANIMAUX"
+        android:textColor="@android:color/white"
+        android:textStyle="bold"
+        android:textSize="20sp" />
+</LinearLayout>
+//////////////////////////////////////////////////////////////////////////////////////////////////
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_dashboard"
+        android:title="@string/menu_dashboard"
+        app:showAsAction="ifRoom" />
+
+    <item android:id="@+id/nav_gallery"
+        android:icon="@android:drawable/ic_menu_gallery"
+        android:title="@string/menu_gallery"
+        app:showAsAction="ifRoom" />
+
+    <item android:id="@+id/nav_history"
+        android:icon="@drawable/ic_history"
+        android:title="@string/menu_history"
+        app:showAsAction="ifRoom" />
+
+    <item android:id="@+id/nav_command"
+        android:icon="@android:drawable/ic_menu_send"
+        android:title="@string/menu_command"
+        app:showAsAction="ifRoom" />
+
+    <item android:id="@+id/nav_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/menu_settings"
+        app:showAsAction="ifRoom" />
+
+    <item android:id="@+id/nav_logout"
+        android:icon="@drawable/ic_logout"
+        android:title="@string/menu_logout"
+        app:showAsAction="ifRoom" />
+</menu>
